@@ -22,12 +22,22 @@
   --color-pine-soft: #e7efe8;
   --color-gold: #9c7c2f;
   --color-gold-soft: #f4edda;
+
+  /* Softer, slower defaults for every Tailwind `transition` utility. */
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+:root {
+  --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-press: cubic-bezier(0.34, 0.7, 0.3, 1);
 }
 
 @layer base {
   html {
     background: var(--color-paper);
     color-scheme: light;
+    scroll-behavior: smooth;
   }
   body {
     background-color: var(--color-paper);
@@ -58,6 +68,30 @@
     letter-spacing: inherit;
     color: inherit;
   }
+  button,
+  a,
+  [role='button'] {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  /* Every button answers a press, even the plain ones without .btn. */
+  button:not(:disabled) {
+    transition:
+      transform 220ms var(--ease-soft),
+      background-color 220ms ease,
+      border-color 220ms ease,
+      color 220ms ease,
+      box-shadow 260ms ease,
+      opacity 220ms ease;
+  }
+  button:not(:disabled):active {
+    transform: scale(0.965);
+    transition-duration: 90ms;
+    transition-timing-function: var(--ease-press);
+  }
+  a:active {
+    transition: opacity 120ms ease;
+  }
   :focus-visible {
     outline: 2px solid rgb(176 69 47 / 0.45);
     outline-offset: 2px;
@@ -66,10 +100,14 @@
     background: rgb(176 69 47 / 0.16);
   }
   @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
     *,
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
   }
@@ -89,14 +127,22 @@
     font-weight: 500;
     white-space: nowrap;
     cursor: pointer;
+    box-shadow: 0 1px 0 rgb(28 26 22 / 0.04);
     transition:
-      background 0.16s ease,
-      color 0.16s ease,
-      border-color 0.16s ease,
-      transform 0.16s ease;
+      background-color 220ms ease,
+      color 220ms ease,
+      border-color 220ms ease,
+      box-shadow 260ms ease,
+      transform 200ms var(--ease-soft);
+  }
+  .btn:hover:not(:disabled) {
+    transform: translateY(-1px);
   }
   .btn:active:not(:disabled) {
-    transform: translateY(1px);
+    transform: translateY(0.5px) scale(0.975);
+    box-shadow: none;
+    transition-duration: 90ms;
+    transition-timing-function: var(--ease-press);
   }
   .btn:disabled {
     cursor: not-allowed;
@@ -105,16 +151,20 @@
   .btn-primary {
     background: var(--color-ink);
     color: var(--color-surface);
+    box-shadow: 0 1px 2px rgb(28 26 22 / 0.16);
   }
   .btn-primary:hover:not(:disabled) {
     background: #35322b;
+    box-shadow: 0 6px 16px rgb(28 26 22 / 0.14);
   }
   .btn-seal {
     background: var(--color-seal);
     color: #fffaf4;
+    box-shadow: 0 1px 2px rgb(176 69 47 / 0.18);
   }
   .btn-seal:hover:not(:disabled) {
     background: var(--color-seal-deep);
+    box-shadow: 0 6px 16px rgb(176 69 47 / 0.16);
   }
   .btn-outline {
     border-color: var(--color-line-strong);
@@ -149,6 +199,11 @@
     background: var(--color-surface);
     border: 1px solid var(--color-line);
     border-radius: 20px;
+    box-shadow: 0 1px 2px rgb(28 26 22 / 0.03);
+    transition:
+      border-color 240ms ease,
+      box-shadow 280ms ease,
+      background-color 240ms ease;
   }
   .input {
     width: 100%;
@@ -158,7 +213,10 @@
     border-radius: 13px;
     background: var(--color-surface);
     font-size: 14px;
-    transition: border-color 0.16s ease;
+    transition:
+      border-color 220ms ease,
+      box-shadow 240ms ease,
+      background-color 220ms ease;
   }
   .input::placeholder {
     color: var(--color-faint);
@@ -166,6 +224,7 @@
   .input:focus {
     border-color: var(--color-ink);
     outline: none;
+    box-shadow: 0 0 0 4px rgb(28 26 22 / 0.055);
   }
   /* 16px stops iOS Safari from zooming the whole page on focus. */
   @media (max-width: 640px) {
@@ -185,6 +244,23 @@
     background: var(--color-surface);
     font-size: 10.5px;
     color: var(--color-faint);
+  }
+}
+
+@layer utilities {
+  /* Route changes: a short, soft rise instead of a hard cut. */
+  .page-enter {
+    animation: page-in 320ms var(--ease-soft) both;
+  }
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 }
 

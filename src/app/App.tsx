@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 
 import { LearnerProvider } from '../lib/store'
+import { PageFade } from './components/PageFade'
 import { Shell } from './components/Shell'
 import { Auth } from './pages/Auth'
 import { Hangul } from './pages/Hangul'
@@ -26,8 +27,22 @@ export function App() {
             <Route path="stats" element={<Stats />} />
             <Route path="profile" element={<Profile />} />
           </Route>
-          <Route path="lesson/:id" element={<LessonPage />} />
-          <Route path="auth" element={<Auth />} />
+          <Route
+            path="lesson/:id"
+            element={
+              <PageFade>
+                <LessonPage />
+              </PageFade>
+            }
+          />
+          <Route
+            path="auth"
+            element={
+              <PageFade>
+                <Auth />
+              </PageFade>
+            }
+          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
