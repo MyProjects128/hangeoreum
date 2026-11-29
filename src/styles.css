@@ -1,0 +1,184 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/golos-text';
+@import '@fontsource/gowun-batang/korean-400.css';
+@import '@fontsource/gowun-batang/korean-700.css';
+
+@theme {
+  --font-sans: 'Golos Text Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-kr: 'Gowun Batang', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', serif;
+
+  --color-paper: #f6f2e9;
+  --color-paper-deep: #ede6d8;
+  --color-surface: #fffdf8;
+  --color-ink: #1c1a16;
+  --color-muted: #6b6456;
+  --color-faint: #9a9285;
+  --color-line: #e4dccd;
+  --color-line-strong: #d0c5b2;
+  --color-seal: #b0452f;
+  --color-seal-deep: #943a27;
+  --color-seal-soft: #f7e9e2;
+  --color-pine: #2e5540;
+  --color-pine-soft: #e7efe8;
+  --color-gold: #9c7c2f;
+  --color-gold-soft: #f4edda;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color-scheme: light;
+  }
+  body {
+    background-color: var(--color-paper);
+    background-image: radial-gradient(rgb(28 26 22 / 0.045) 0.6px, transparent 0.6px);
+    background-size: 18px 18px;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    letter-spacing: -0.005em;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: none;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.022em;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(176 69 47 / 0.45);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: rgb(176 69 47 / 0.16);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    height: 2.75rem;
+    padding: 0 1.15rem;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background 0.16s ease,
+      color 0.16s ease,
+      border-color 0.16s ease,
+      transform 0.16s ease;
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+  .btn-primary {
+    background: var(--color-ink);
+    color: var(--color-surface);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: #35322b;
+  }
+  .btn-seal {
+    background: var(--color-seal);
+    color: #fffaf4;
+  }
+  .btn-seal:hover:not(:disabled) {
+    background: var(--color-seal-deep);
+  }
+  .btn-outline {
+    border-color: var(--color-line-strong);
+    background: transparent;
+    color: var(--color-ink);
+  }
+  .btn-outline:hover:not(:disabled) {
+    border-color: var(--color-ink);
+    background: var(--color-surface);
+  }
+  .btn-ghost {
+    color: var(--color-muted);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    color: var(--color-ink);
+    background: rgb(28 26 22 / 0.045);
+  }
+  .btn-sm {
+    height: 2.25rem;
+    padding: 0 0.8rem;
+    border-radius: 11px;
+    font-size: 12.5px;
+  }
+  .eyebrow {
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-faint);
+  }
+  .panel {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 20px;
+  }
+  .input {
+    width: 100%;
+    height: 2.85rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 13px;
+    background: var(--color-surface);
+    font-size: 14px;
+    transition: border-color 0.16s ease;
+  }
+  .input::placeholder {
+    color: var(--color-faint);
+  }
+  .input:focus {
+    border-color: var(--color-ink);
+    outline: none;
+  }
+  .kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.35rem;
+    height: 1.35rem;
+    padding: 0 0.3rem;
+    border: 1px solid var(--color-line);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    background: var(--color-surface);
+    font-size: 10.5px;
+    color: var(--color-faint);
+  }
+}
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
