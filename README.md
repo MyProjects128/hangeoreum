@@ -1,17 +1,20 @@
 # 한걸음 · Hangeoreum
 
-A calm, full-featured alternative to Duolingo for Korean: a 40-lesson course from
-Hangul to the first B1 topics, with mixed exercises, spaced-repetition review of
-words and grammar, XP, streaks, achievements and a weekly league with cohorts.
+A calm, full-featured alternative to Duolingo for Korean: a 76-lesson course from
+Hangul to B1, with mixed exercises, spaced-repetition review of words and grammar,
+XP, streaks, achievements and a weekly league with cohorts.
 
 ## What's inside
 
 - **한글 unit** — four lessons for the alphabet, a reference page with audio and a
   letter trainer.
-- **Twelve units** — 524 words, 78 grammar points with examples, and a dialogue per
-  lesson. Units 1–8 are A1–A2; units 9–12 are the first B1 block. Content is in
-  Korean with Russian translations. The B1 block is deliberately labelled as work
-  in progress: a full B1 course needs roughly three times this vocabulary.
+- **Twenty-four units** — 1,028 words, 150 grammar points with examples, and a
+  dialogue per lesson. Units 1–8 are A1–A2; units 9–24 are B1 (health, housing,
+  work, opinions, relationships, education, technology, media, culture, ecology,
+  money, transport, sport, cooking, society and plans). Content is in Korean with
+  Russian translations. This is a broad B1 pass: an exam-level B1 vocabulary list
+  is still roughly twice this size, so the course is honest about being B1 in
+  range rather than in every word.
 - **Exercise engine** — multiple choice both directions, listening, word-bank
   sentence building, particle cloze, pair matching and free typing (Korean or
   romanization). Every word in a lesson gets at least one exercise, mistakes come

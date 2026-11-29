@@ -9,6 +9,9 @@ import {
 import { UNITS_A } from './units-a'
 import { UNITS_B } from './units-b'
 import { UNITS_C } from './units-c'
+import { UNITS_D } from './units-d'
+import { UNITS_E } from './units-e'
+import { UNITS_F } from './units-f'
 import type { Example, Lesson, Unit, WordsLesson } from '../shared/types'
 
 export const HANGUL_UNIT: Unit = {
@@ -58,7 +61,15 @@ export const HANGUL_UNIT: Unit = {
   ],
 }
 
-export const COURSE: Unit[] = [HANGUL_UNIT, ...UNITS_A, ...UNITS_B, ...UNITS_C]
+export const COURSE: Unit[] = [
+  HANGUL_UNIT,
+  ...UNITS_A,
+  ...UNITS_B,
+  ...UNITS_C,
+  ...UNITS_D,
+  ...UNITS_E,
+  ...UNITS_F,
+]
 
 export interface CourseWord {
   id: string
