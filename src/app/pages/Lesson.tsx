@@ -2,9 +2,9 @@ import { ArrowRight, Check, Flame, Lock, Volume2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 
-import { LESSONS, getLesson, wordsOfLesson, type LessonEntry } from '../../data/course'
-import { buildExercises, type Exercise } from '../../lib/exercises'
-import { speak } from '../../lib/speech'
+import { LESSONS, WORDS, getLesson, wordsOfLesson, type LessonEntry } from '../../data/course'
+import { answerMatches, buildExercises, type Exercise } from '../../lib/exercises'
+import { hasKoreanVoice, speak, watchVoices } from '../../lib/speech'
 import { useLearner } from '../../lib/store'
 import { cn } from '../lib/cx'
 import { AudioButton, Progress, Stars } from '../components/ui'
@@ -29,8 +29,13 @@ const EXERCISE_PRAISE = ['Так держать.', 'Хорошо.', 'Точно.
 function LessonRunner({ entry }: { entry: LessonEntry }) {
   const { lesson, unit } = entry
   const navigate = useNavigate()
-  const { state, completeLesson } = useLearner()
-  const [exercises] = useState<Exercise[]>(() => buildExercises(lesson))
+  const { state, due, completeLesson } = useLearner()
+  const [exercises] = useState<Exercise[]>(() =>
+    buildExercises(lesson, {
+      reviewWords: due.filter((word) => word.lessonId !== lesson.id).slice(0, 3),
+      unitWords: WORDS.filter((word) => word.unitId === unit.id && word.lessonId !== lesson.id),
+    }),
+  )
   const [queue, setQueue] = useState<Exercise[]>(exercises)
   const [pos, setPos] = useState(0)
   const [stage, setStage] = useState<Stage>('intro')
@@ -42,11 +47,12 @@ function LessonRunner({ entry }: { entry: LessonEntry }) {
   const finished = useRef(false)
 
   const words = wordsOfLesson(lesson)
+  const repeat = lesson.id in state.lessons
 
   function finish() {
     const stars = wrongIds.current.size === 0 ? 3 : wrongIds.current.size <= 2 ? 2 : 1
     const accuracy = Math.round(((exercises.length - wrongIds.current.size) / exercises.length) * 100)
-    setResult({ stars, accuracy, xp: 10 + stars * 2 })
+    setResult({ stars, accuracy, xp: repeat ? 2 : 10 + stars * 2 })
     setStage('done')
     window.scrollTo({ top: 0 })
   }
@@ -135,7 +141,14 @@ function LessonRunner({ entry }: { entry: LessonEntry }) {
           <Summary
             entry={entry}
             result={result}
-            accuracyNote={words.length > 0 ? `${words.length} слов добавлено в повторение` : `${lesson.kind === 'hangul' ? lesson.letters.length : 0} букв в копилке`}
+            repeat={repeat}
+            accuracyNote={
+              words.length > 0
+                ? repeat
+                  ? `${words.length} слов уже в вашем повторении`
+                  : `${words.length} слов добавлено в повторение`
+                : `${lesson.kind === 'hangul' ? lesson.letters.length : 0} букв в копилке`
+            }
           />
         )
       )}
@@ -195,6 +208,60 @@ function Intro({ entry, onStart }: { entry: LessonEntry; onStart: () => void }) 
           </>
         )}
 
+        {lesson.kind === 'words' ? (
+          <section className="mt-8">
+            <div className="flex items-baseline justify-between border-b border-line pb-2">
+              <p className="eyebrow">Грамматика</p>
+              <span className="text-[12px] text-faint">{lesson.grammar.length}</span>
+            </div>
+            <div className="divide-y divide-line">
+              {lesson.grammar.map((point) => (
+                <div key={point.pattern} className="py-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                    <p className="font-kr text-[18px] font-bold leading-snug">{point.pattern}</p>
+                    <p className="text-[12px] text-muted">{point.ru}</p>
+                  </div>
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{point.note}</p>
+                  <div className="mt-2 space-y-2">
+                    {point.examples.map((example) => (
+                      <div key={example.ko} className="flex items-start gap-2">
+                        <div className="min-w-0 flex-1">
+                          <p className="font-kr text-[15.5px] leading-snug">{example.ko}</p>
+                          <p className="mt-0.5 text-[11px] text-faint">{example.rom}</p>
+                          <p className="mt-0.5 text-[12px] text-muted">{example.ru}</p>
+                        </div>
+                        <AudioButton text={example.ko} />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {lesson.kind === 'words' ? (
+          <section className="mt-4">
+            <div className="flex items-baseline justify-between gap-3 border-b border-line pb-2">
+              <p className="eyebrow">Диалог</p>
+              <span className="max-w-[60%] text-right text-[12px] text-faint">{lesson.dialogue.scene}</span>
+            </div>
+            <div className="mt-1 divide-y divide-line">
+              {lesson.dialogue.lines.map((line) => (
+                <div key={`${line.speaker}-${line.ko}`} className="flex items-start gap-2 py-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[10px] uppercase tracking-[0.16em] text-seal">{line.speaker}</p>
+                    <p className="mt-1 font-kr text-[16px] leading-snug">{line.ko}</p>
+                    <p className="mt-0.5 text-[11px] text-faint">{line.rom}</p>
+                    <p className="mt-0.5 text-[12.5px] leading-snug text-muted">{line.ru}</p>
+                  </div>
+                  <AudioButton text={line.ko} />
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
         {lesson.kind === 'hangul' && lesson.notes.length > 0 ? (
           <div className="mt-8 space-y-4">
             {lesson.notes.map((note) => (
@@ -207,12 +274,12 @@ function Intro({ entry, onStart }: { entry: LessonEntry; onStart: () => void }) 
         ) : null}
 
         <p className="mt-8 text-[12.5px] leading-relaxed text-faint">
-          Нажмите на слово или букву, чтобы услышать произношение. Дальше — короткие упражнения: выбор,
-          аудирование, сборка фраз и пары.
+          Нажмите на слово или букву, чтобы услышать произношение. Дальше — упражнения: выбор, аудирование,
+          ввод с клавиатуры, сборка фраз и пары.
         </p>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-4 px-5 py-4 sm:px-6">
           <p className="text-[12.5px] text-muted">
             {lesson.minutes} мин · до 16 XP
@@ -244,7 +311,7 @@ function FeedbackBar({
         correct ? 'border-pine/20 bg-pine-soft' : 'border-seal/20 bg-seal-soft',
       )}
     >
-      <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-5 py-4">
+      <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:gap-4 sm:px-5 sm:py-4">
         <div className="flex min-w-0 items-center gap-3">
           <span
             className={cn(
@@ -258,10 +325,12 @@ function FeedbackBar({
             <p className={cn('text-[13.5px] font-medium', correct ? 'text-pine' : 'text-seal')}>
               {correct ? praise : 'Пока нет'}
             </p>
-            <p className="truncate text-[12px] text-muted">{note ?? (correct ? 'Продолжаем.' : 'Запомните правильный вариант.')}</p>
+            <p className="line-clamp-2 text-[11.5px] leading-snug text-muted sm:text-[12px]">
+              {note ?? (correct ? 'Продолжаем.' : 'Запомните правильный вариант.')}
+            </p>
           </div>
         </div>
-        <button type="button" className="btn btn-primary shrink-0" onClick={onNext}>
+        <button type="button" className="btn btn-primary h-10 shrink-0 px-3 text-[13px] sm:h-11 sm:px-4 sm:text-[14px]" onClick={onNext}>
           Продолжить
           <span className="kbd hidden border-ink/20 bg-transparent text-paper/60 sm:inline-grid">↵</span>
         </button>
@@ -289,6 +358,8 @@ function ExerciseView({
       return <OrderExercise exercise={exercise} onNext={onNext} praise={praise} />
     case 'blank':
       return <BlankExercise exercise={exercise} onNext={onNext} praise={praise} />
+    case 'type':
+      return <TypeExercise exercise={exercise} onNext={onNext} praise={praise} />
     case 'match':
       return <MatchExercise exercise={exercise} onNext={onNext} praise={praise} />
   }
@@ -433,6 +504,9 @@ function ListenExercise({
   const [checked, setChecked] = useState(false)
   const sent = useRef(false)
   const correct = picked === exercise.answer
+  const [voice, setVoice] = useState(hasKoreanVoice)
+
+  useEffect(() => watchVoices(() => setVoice(hasKoreanVoice())), [])
 
   const next = () => {
     if (!sent.current) {
@@ -453,21 +527,38 @@ function ListenExercise({
     <>
       <div className="text-center">
         <p className="eyebrow">Слушайте и выберите перевод</p>
-        <button
-          type="button"
-          onClick={() => speak(exercise.audio)}
-          className="mx-auto mt-7 grid h-24 w-24 place-items-center rounded-full border border-line-strong bg-surface text-ink transition hover:border-ink active:scale-[0.98]"
-          aria-label="Прослушать ещё раз"
-        >
-          <Volume2 size={32} strokeWidth={1.5} />
-        </button>
-        <button
-          type="button"
-          onClick={() => speak(exercise.audio, 0.55)}
-          className="mt-3 text-[12px] text-muted underline decoration-line-strong underline-offset-4 hover:text-ink"
-        >
-          Прослушать медленнее
-        </button>
+        {voice ? (
+          <>
+            <button
+              type="button"
+              onClick={() => speak(exercise.audio)}
+              className="mx-auto mt-7 grid h-24 w-24 place-items-center rounded-full border border-line-strong bg-surface text-ink transition hover:border-ink active:scale-[0.98]"
+              aria-label="Прослушать ещё раз"
+            >
+              <Volume2 size={32} strokeWidth={1.5} />
+            </button>
+            <button
+              type="button"
+              onClick={() => speak(exercise.audio, 0.55)}
+              className="mt-3 text-[12px] text-muted underline decoration-line-strong underline-offset-4 hover:text-ink"
+            >
+              Прослушать медленнее
+            </button>
+          </>
+        ) : (
+          <span className="mx-auto mt-7 grid h-24 w-24 place-items-center rounded-full border border-dashed border-line-strong text-faint">
+            <Volume2 size={32} strokeWidth={1.5} />
+          </span>
+        )}
+        {voice ? null : (
+          <div className="mx-auto mt-4 max-w-sm rounded-xl border border-line bg-surface px-4 py-3 text-left">
+            <p className="text-[10px] uppercase tracking-[0.16em] text-faint">Озвучка недоступна на устройстве</p>
+            <p className="mt-1 font-kr text-[24px] leading-tight">{exercise.audio}</p>
+            <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
+              Корейского голоса в системе нет, поэтому слово показано текстом — упражнение всё равно решается.
+            </p>
+          </div>
+        )}
       </div>
 
       <div className="mt-8 grid gap-2.5">
@@ -503,6 +594,102 @@ function ListenExercise({
           praise={praise}
         />
       )}
+    </>
+  )
+}
+
+function TypeExercise({
+  exercise,
+  onNext,
+  praise,
+}: {
+  exercise: Extract<Exercise, { kind: 'type' }>
+  onNext: (correct: boolean) => void
+  praise: string
+}) {
+  const [value, setValue] = useState('')
+  const [checked, setChecked] = useState(false)
+  const [gaveUp, setGaveUp] = useState(false)
+  const sent = useRef(false)
+  const correct = !gaveUp && answerMatches(exercise.answer, value, exercise.rom ? [exercise.rom] : [])
+
+  const next = () => {
+    if (!sent.current) {
+      sent.current = true
+      onNext(correct)
+    }
+  }
+
+  useAnswerKeys({ enabled: false, onEnter: () => (checked ? next() : value.trim() && setChecked(true)) })
+
+  return (
+    <>
+      <div className="text-center">
+        <p className="eyebrow">{exercise.promptKo ? 'Переведите на русский' : 'Напишите по-корейски'}</p>
+        <div className="mt-4 flex items-center justify-center gap-3">
+          <p className={cn('leading-tight', exercise.promptKo ? 'font-kr text-[34px] sm:text-[42px]' : 'text-[22px] font-medium')}>
+            {exercise.prompt}
+          </p>
+          {exercise.promptKo ? <AudioButton text={exercise.prompt} /> : null}
+        </div>
+      </div>
+
+      <form
+        className="mt-7"
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (!checked) setChecked(true)
+        }}
+      >
+        <input
+          className="input h-14 w-full text-center text-[17px]"
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          disabled={checked || gaveUp}
+          placeholder={exercise.promptKo ? 'перевод по-русски' : '한국어 или romaja'}
+          aria-label="Ответ"
+          autoCapitalize="none"
+          autoCorrect="off"
+          autoComplete="off"
+          spellCheck={false}
+          enterKeyHint="done"
+          lang={exercise.promptKo ? 'ru' : 'ko'}
+        />
+        {exercise.hint && !checked ? (
+          <p className="mt-2 text-center text-[11.5px] leading-relaxed text-faint">{exercise.hint}</p>
+        ) : null}
+
+        {!checked ? (
+          <div className="mt-5 flex flex-col gap-2">
+            <button type="submit" disabled={!value.trim()} className="btn btn-primary w-full">
+              Проверить
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost w-full"
+              onClick={() => {
+                setGaveUp(true)
+                setChecked(true)
+              }}
+            >
+              Не помню
+            </button>
+          </div>
+        ) : null}
+      </form>
+
+      {checked ? (
+        <FeedbackBar
+          correct={correct}
+          note={
+            correct
+              ? `«${exercise.answer}»`
+              : `Правильно: ${exercise.answer}${exercise.rom ? ` (${exercise.rom})` : ''}`
+          }
+          onNext={next}
+          praise={praise}
+        />
+      ) : null}
     </>
   )
 }
@@ -795,7 +982,17 @@ function MatchExercise({
   )
 }
 
-function Summary({ entry, result, accuracyNote }: { entry: LessonEntry; result: Result; accuracyNote: string }) {
+function Summary({
+  entry,
+  result,
+  accuracyNote,
+  repeat,
+}: {
+  entry: LessonEntry
+  result: Result
+  accuracyNote: string
+  repeat: boolean
+}) {
   const next = LESSONS[entry.index + 1]
   return (
     <div className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center px-5 pb-16 pt-14 text-center">
@@ -837,7 +1034,9 @@ function Summary({ entry, result, accuracyNote }: { entry: LessonEntry; result: 
       </div>
 
       <p className="mt-6 max-w-[38ch] text-[12px] leading-relaxed text-faint">
-        Слова из урока отправлены в повторение. Они вернутся завтра — это и есть главный секрет.
+        {repeat
+          ? 'Повторение урока: +2 XP за практику. Расписание слов не сдвинулось.'
+          : 'Слова и грамматика из урока отправлены в повторение. Они вернутся завтра — это и есть главный секрет.'}
       </p>
     </div>
   )

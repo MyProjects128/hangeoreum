@@ -57,3 +57,40 @@ export function dueWords(words: Record<string, WordState>, all: CourseWord[], no
 export function newWords(words: Record<string, WordState>, all: CourseWord[]): CourseWord[] {
   return all.filter((word) => !words[word.id])
 }
+
+export interface Forecast {
+  today: number
+  tomorrow: number
+  week: number
+}
+
+/** Counts scheduled cards: due now, next 24 hours, next seven days. */
+export function forecast(states: Record<string, WordState>, now = Date.now()): Forecast {
+  let today = 0
+  let tomorrow = 0
+  let week = 0
+  for (const state of Object.values(states)) {
+    if (state.reps <= 0) continue
+    if (state.due <= now) today += 1
+    else if (state.due <= now + DAY_MS) tomorrow += 1
+    if (state.due <= now + 7 * DAY_MS) week += 1
+  }
+  return { today, tomorrow, week }
+}
+
+/** Upcoming cards in schedule order — for «повторить заранее». */
+export function aheadIds(states: Record<string, WordState>, limit = 10, now = Date.now()): string[] {
+  return Object.entries(states)
+    .filter(([, state]) => state.reps > 0 && state.due > now)
+    .sort((a, b) => a[1].due - b[1].due)
+    .slice(0, limit)
+    .map(([id]) => id)
+}
+
+/** Words that keep coming back — shown as «трудные». */
+export function leechIds(states: Record<string, WordState>, minLapses = 3): string[] {
+  return Object.entries(states)
+    .filter(([, state]) => state.lapses >= minLapses)
+    .sort((a, b) => b[1].lapses - a[1].lapses)
+    .map(([id]) => id)
+}

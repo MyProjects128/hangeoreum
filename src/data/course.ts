@@ -8,7 +8,8 @@ import {
 } from './hangul'
 import { UNITS_A } from './units-a'
 import { UNITS_B } from './units-b'
-import type { Lesson, Unit, WordsLesson } from '../shared/types'
+import { UNITS_C } from './units-c'
+import type { Example, Lesson, Unit, WordsLesson } from '../shared/types'
 
 export const HANGUL_UNIT: Unit = {
   id: 'u0',
@@ -57,7 +58,7 @@ export const HANGUL_UNIT: Unit = {
   ],
 }
 
-export const COURSE: Unit[] = [HANGUL_UNIT, ...UNITS_A, ...UNITS_B]
+export const COURSE: Unit[] = [HANGUL_UNIT, ...UNITS_A, ...UNITS_B, ...UNITS_C]
 
 export interface CourseWord {
   id: string
@@ -106,8 +107,47 @@ for (const unit of COURSE) {
 }
 
 export const WORD_MAP = new Map(WORDS.map((word) => [word.id, word]))
+
+export interface CourseGrammar {
+  id: string
+  lessonId: string
+  unitId: string
+  unitNumber: number
+  pattern: string
+  ru: string
+  note: string
+  examples: Example[]
+}
+
+/** One reviewable card per grammar point, keyed by lesson and index. */
+export const GRAMMAR_CARDS: CourseGrammar[] = []
+for (const unit of COURSE) {
+  for (const lesson of unit.lessons) {
+    if (lesson.kind !== 'words') continue
+    lesson.grammar.forEach((point, index) => {
+      GRAMMAR_CARDS.push({
+        id: `${lesson.id}.g${index}`,
+        lessonId: lesson.id,
+        unitId: unit.id,
+        unitNumber: unit.number,
+        pattern: point.pattern,
+        ru: point.ru,
+        note: point.note,
+        examples: point.examples,
+      })
+    })
+  }
+}
+
+export const GRAMMAR_MAP = new Map(GRAMMAR_CARDS.map((card) => [card.id, card]))
+
+export function grammarOfLesson(lessonId: string): CourseGrammar[] {
+  return GRAMMAR_CARDS.filter((card) => card.lessonId === lessonId)
+}
+
 export const TOTAL_LESSONS = LESSONS.length
 export const TOTAL_WORDS = WORDS.length
+export const TOTAL_GRAMMAR = GRAMMAR_CARDS.length
 
 export function wordsOfLesson(lesson: Lesson): CourseWord[] {
   return lesson.kind === 'words' ? WORDS.filter((word) => word.lessonId === lesson.id) : []

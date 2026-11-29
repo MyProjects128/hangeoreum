@@ -8,6 +8,19 @@ function koreanVoice(): SpeechSynthesisVoice | null {
   return cachedVoice
 }
 
+export function hasKoreanVoice(): boolean {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false
+  return window.speechSynthesis.getVoices().some((voice) => voice.lang.toLowerCase().startsWith('ko'))
+}
+
+/** Voices load asynchronously in Chrome; call back when the list changes. */
+export function watchVoices(callback: () => void): () => void {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return () => {}
+  const synth = window.speechSynthesis
+  synth.addEventListener('voiceschanged', callback)
+  return () => synth.removeEventListener('voiceschanged', callback)
+}
+
 export function koreanVoiceAvailable(): boolean {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false
   if (!voicesBound) {

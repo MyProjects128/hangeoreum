@@ -22,8 +22,8 @@ export function Path() {
           <p className="eyebrow">Курс</p>
           <h1 className="mt-3 text-[32px] font-medium leading-tight sm:text-[38px]">От 한글 до разговора</h1>
           <p className="mt-3 max-w-[60ch] text-[14px] leading-relaxed text-muted">
-            {TOTAL_LESSONS} уроков · шесть месяцев по десять минут в день. Уроки открываются по порядку — так
-            проще не потеряться.
+            {TOTAL_LESSONS} уроков · от хангыля до первых тем B1. Уроки открываются по порядку — так проще не
+            потеряться, а B1-разделы ещё пополняются.
           </p>
         </div>
         <div className="min-w-[210px]">

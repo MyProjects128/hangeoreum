@@ -2,8 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { ReactNode } from 'react'
 
 import type { LearnerState, Lesson, Rating, WordState } from '../shared/types'
-import { WORDS, type CourseWord } from '../data/course'
-import { countStreak, previousDayKey, todayKey, weekKey, weeklyXp } from './format'
+import { GRAMMAR_CARDS, WORDS, type CourseGrammar, type CourseWord } from '../data/course'
+import { countStreak, previousDayKey, todayKey, weeklyXp } from './format'
 import { dueWords as selectDue, firstSchedule, schedule } from './srs'
 import { cloudConfigured, supabase } from './supabase'
 
@@ -21,6 +21,7 @@ export const EMPTY_STATE: LearnerState = {
   days: {},
   lessons: {},
   words: {},
+  grammar: {},
   exercises: { correct: 0, total: 0 },
   reviews: { correct: 0, total: 0 },
   createdAt: Date.now(),
@@ -48,9 +49,11 @@ interface LearnerContextValue {
   cloud: CloudStatus
   cloudConfigured: boolean
   due: CourseWord[]
+  dueGrammar: CourseGrammar[]
   todayXP: number
   completeLesson: (lesson: Lesson, result: LessonResultInput) => void
   rateWord: (wordId: string, rating: Rating) => void
+  rateGrammar: (cardId: string, rating: Rating) => void
   setGoal: (goal: number) => void
   reset: () => Promise<void>
   signIn: (email: string, password: string) => Promise<{ error?: string }>
@@ -70,6 +73,7 @@ function normalize(value: unknown): LearnerState | null {
     days: raw.days ?? {},
     lessons: raw.lessons ?? {},
     words: raw.words ?? {},
+    grammar: raw.grammar ?? {},
     exercises: raw.exercises ?? { correct: 0, total: 0 },
     reviews: raw.reviews ?? { correct: 0, total: 0 },
     createdAt: typeof raw.createdAt === 'number' ? raw.createdAt : Date.now(),
@@ -118,6 +122,19 @@ export function mergeStates(a: LearnerState, b: LearnerState): LearnerState {
       other.reps > mine.reps || (other.reps === mine.reps && other.interval > mine.interval) ? other : mine
   }
 
+  const grammar: Record<string, WordState> = { ...a.grammar }
+  for (const [id, other] of Object.entries(b.grammar)) {
+    const mine = grammar[id]
+    if (!mine) {
+      grammar[id] = other
+      continue
+    }
+    grammar[id] =
+      other.reps > mine.reps || (other.reps === mine.reps && other.interval > mine.interval)
+        ? other
+        : mine
+  }
+
   const lessons = { ...b.lessons }
   for (const [id, mine] of Object.entries(a.lessons)) {
     const other = lessons[id]
@@ -145,6 +162,7 @@ export function mergeStates(a: LearnerState, b: LearnerState): LearnerState {
     days,
     lessons,
     words,
+    grammar,
     exercises: {
       correct: Math.max(a.exercises.correct, b.exercises.correct),
       total: Math.max(a.exercises.total, b.exercises.total),
@@ -165,6 +183,8 @@ function authMessage(message: string): string {
   if (lower.includes('invalid login')) return 'Неверная почта или пароль.'
   if (lower.includes('email not confirmed')) return 'Сначала подтвердите почту — проверьте ящик.'
   if (lower.includes('already registered')) return 'Аккаунт с этой почтой уже существует.'
+  if (lower.includes('database error') || lower.includes('username_taken') || lower.includes('duplicate key'))
+    return 'Это имя уже занято. Придумайте другое.'
   if (lower.includes('password')) return 'Пароль должен быть не короче 6 символов.'
   if (lower.includes('rate limit')) return 'Слишком много попыток. Подождите минуту.'
   return 'Не получилось. Попробуйте ещё раз.'
@@ -177,6 +197,8 @@ export function LearnerProvider({ children }: { children: ReactNode }) {
   const [authReady, setAuthReady] = useState(!cloudConfigured)
   const [cloud, setCloud] = useState<CloudStatus>(cloudConfigured ? 'idle' : 'off')
   const hydratedFor = useRef<string | null>(null)
+  // Until a cloud read succeeds, local data must not overwrite the cloud copy.
+  const pushBlocked = useRef(true)
 
   useEffect(() => {
     try {
@@ -190,14 +212,13 @@ export function LearnerProvider({ children }: { children: ReactNode }) {
     if (!supabase) return
     setCloud('syncing')
     const stamp = new Date().toISOString()
-    const [progress, leaderboard, profile] = await Promise.all([
+    const [progress, weekly, profile] = await Promise.all([
       supabase.from('progress').upsert({ user_id: userId, data: next, updated_at: stamp }),
-      supabase
-        .from('weekly_xp')
-        .upsert({ user_id: userId, week: weekKey(), xp: weeklyXp(next), updated_at: stamp }, { onConflict: 'user_id,week' }),
+      // The server owns the week boundary, cohort and XP clamp.
+      supabase.rpc('weekly_sync', { p_xp: weeklyXp(next) }),
       supabase.from('profiles').update({ daily_goal: next.goal, updated_at: stamp }).eq('id', userId),
     ])
-    setCloud(progress.error || leaderboard.error || profile.error ? 'error' : 'synced')
+    setCloud(progress.error || weekly.error || profile.error ? 'error' : 'synced')
   }, [])
 
   const hydrate = useCallback(
@@ -210,6 +231,12 @@ export function LearnerProvider({ children }: { children: ReactNode }) {
         supabase.from('progress').select('data').eq('user_id', account.id).maybeSingle(),
       ])
       if (profile.data?.username) setUsername(profile.data.username as string)
+      if (profile.error || remote.error) {
+        // Never overwrite the cloud copy with local data after a failed read.
+        setCloud('error')
+        return
+      }
+      pushBlocked.current = false
       const remoteState = normalize(remote.data?.data)
       const local = readLocal()
       const hasLocal = local.xp > 0 || Object.keys(local.lessons).length > 0
@@ -244,6 +271,7 @@ export function LearnerProvider({ children }: { children: ReactNode }) {
       setAuthReady(true)
       if (event === 'SIGNED_OUT') {
         hydratedFor.current = null
+        pushBlocked.current = true
         setUser(null)
         setUsername('')
         setState({ ...EMPTY_STATE, createdAt: Date.now() })
@@ -263,7 +291,7 @@ export function LearnerProvider({ children }: { children: ReactNode }) {
   }, [hydrate])
 
   useEffect(() => {
-    if (!user || !supabase) return
+    if (!user || !supabase || pushBlocked.current) return
     const timer = setTimeout(() => {
       void pushCloud(state, user.id)
     }, 1500)
@@ -271,19 +299,31 @@ export function LearnerProvider({ children }: { children: ReactNode }) {
   }, [state, user, pushCloud])
 
   const due = useMemo(() => selectDue(state.words, WORDS), [state.words])
+  const dueGrammar = useMemo(() => {
+    const now = Date.now()
+    return GRAMMAR_CARDS.filter((card) => {
+      const cardState = state.grammar[card.id]
+      return cardState && cardState.reps > 0 && cardState.due <= now
+    }).sort((a, b) => (state.grammar[a.id]?.due ?? 0) - (state.grammar[b.id]?.due ?? 0))
+  }, [state.grammar])
   const todayXP = state.days[todayKey()]?.xp ?? 0
 
   const completeLesson = useCallback((lesson: Lesson, result: LessonResultInput) => {
     const now = Date.now()
     const day = todayKey()
-    const gained = 10 + result.stars * 2
     setState((prev) => {
       const words = { ...prev.words }
       for (const item of result.words) {
         if (!words[item.id]) words[item.id] = firstSchedule(item.known, now)
       }
       const previous = prev.lessons[lesson.id]
+      // Repeating a finished lesson keeps the habit but pays practice XP only.
+      const gained = previous ? 2 : 10 + result.stars * 2
       const accuracy = result.total ? Math.round((result.correct / result.total) * 100) : 0
+      const grammar = { ...prev.grammar }
+      for (const card of GRAMMAR_CARDS) {
+        if (card.lessonId === lesson.id && !grammar[card.id]) grammar[card.id] = firstSchedule(false, now)
+      }
       const lessons = {
         ...prev.lessons,
         [lesson.id]: {
@@ -297,6 +337,7 @@ export function LearnerProvider({ children }: { children: ReactNode }) {
           ...prev,
           xp: prev.xp + gained,
           words,
+          grammar,
           lessons,
           exercises: {
             correct: prev.exercises.correct + result.correct,
@@ -334,6 +375,30 @@ export function LearnerProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
+  const rateGrammar = useCallback((cardId: string, rating: Rating) => {
+    const now = Date.now()
+    const day = todayKey()
+    setState((prev) => {
+      const current = prev.grammar[cardId]
+      if (!current) return prev
+      const gained = 2
+      const next = bumpDay(
+        {
+          ...prev,
+          xp: prev.xp + gained,
+          grammar: { ...prev.grammar, [cardId]: schedule(current, rating, now) },
+          reviews: {
+            correct: prev.reviews.correct + (rating === 'again' ? 0 : 1),
+            total: prev.reviews.total + 1,
+          },
+        },
+        day,
+        { xp: gained, reviews: 1 },
+      )
+      return withStreak(next, day)
+    })
+  }, [])
+
   const setGoal = useCallback((goal: number) => {
     setState((prev) => ({ ...prev, goal }))
   }, [])
@@ -343,9 +408,7 @@ export function LearnerProvider({ children }: { children: ReactNode }) {
     setState(fresh)
     if (user && supabase) {
       await supabase.from('progress').upsert({ user_id: user.id, data: fresh, updated_at: new Date().toISOString() })
-      await supabase
-        .from('weekly_xp')
-        .upsert({ user_id: user.id, week: weekKey(), xp: 0, updated_at: new Date().toISOString() }, { onConflict: 'user_id,week' })
+      await supabase.rpc('weekly_sync', { p_xp: 0 })
     }
   }, [user])
 
@@ -386,16 +449,35 @@ export function LearnerProvider({ children }: { children: ReactNode }) {
       cloud,
       cloudConfigured,
       due,
+      dueGrammar,
       todayXP,
       completeLesson,
       rateWord,
+      rateGrammar,
       setGoal,
       reset,
       signIn,
       signUp,
       signOut,
     }),
-    [state, user, username, authReady, cloud, due, todayXP, completeLesson, rateWord, setGoal, reset, signIn, signUp, signOut],
+    [
+      state,
+      user,
+      username,
+      authReady,
+      cloud,
+      due,
+      dueGrammar,
+      todayXP,
+      completeLesson,
+      rateWord,
+      rateGrammar,
+      setGoal,
+      reset,
+      signIn,
+      signUp,
+      signOut,
+    ],
   )
 
   return <LearnerContext.Provider value={value}>{children}</LearnerContext.Provider>

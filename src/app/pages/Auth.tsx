@@ -56,7 +56,7 @@ export function Auth() {
         <div className="flex items-center gap-8 text-[11.5px] text-faint">
           <span>{TOTAL_LESSONS} уроков</span>
           <span>{TOTAL_WORDS} слов</span>
-          <span>0 → B1</span>
+          <span>A0 → B1</span>
         </div>
       </aside>
 

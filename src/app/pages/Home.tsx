@@ -3,18 +3,21 @@ import { Link } from 'react-router'
 
 import { TOTAL_LESSONS, WORDS, nextLessonAfter } from '../../data/course'
 import { formatLongDate, greeting, plural, todayKey, weeklyXp } from '../../lib/format'
+import { leechIds } from '../../lib/srs'
 import { useLearner } from '../../lib/store'
 import { cn } from '../lib/cx'
 import { AudioButton, DailyRing, LevelChip } from '../components/ui'
 
 export function Home() {
-  const { state, todayXP, due } = useLearner()
+  const { state, todayXP, due, dueGrammar } = useLearner()
   const next = nextLessonAfter(state.lessons)
   const unit = next.unit
   const doneInUnit = unit.lessons.filter((lesson) => lesson.id in state.lessons).length
   const finished = Object.keys(state.lessons).length === TOTAL_LESSONS
   const wordsLearned = Object.keys(state.words).length
   const week = weeklyXp(state)
+  const reviewCount = due.length + dueGrammar.length
+  const leechCount = leechIds(state.words).length + leechIds(state.grammar).length
   const wordOfDay = WORDS[Math.floor(Date.now() / 86_400_000) % WORDS.length]
 
   const meta =
@@ -160,10 +163,10 @@ export function Home() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="eyebrow">Повторение</p>
-                <p className="mt-2 text-[32px] font-medium leading-none tabular-nums">{due.length}</p>
+                <p className="mt-2 text-[32px] font-medium leading-none tabular-nums">{reviewCount}</p>
                 <p className="mt-1 text-[12.5px] text-muted">
-                  {due.length > 0
-                    ? `${plural(due.length, ['слово', 'слова', 'слов'])} ждут сегодня`
+                  {reviewCount > 0
+                    ? `${plural(reviewCount, ['карточка', 'карточки', 'карточек'])} ждут сегодня`
                     : 'На сегодня всё чисто'}
                 </p>
               </div>
@@ -171,14 +174,23 @@ export function Home() {
             </div>
             <Link
               to="/review"
-              className={cn('btn mt-5 w-full', due.length > 0 ? 'btn-primary' : 'btn-outline')}
+              className={cn('btn mt-5 w-full', reviewCount > 0 ? 'btn-primary' : 'btn-outline')}
             >
-              {due.length > 0 ? 'Повторить' : 'Как работает повторение'}
+              {reviewCount > 0 ? 'Повторить' : 'Как работает повторение'}
               <ArrowRight size={15} />
             </Link>
-            <p className="mt-3 text-[11.5px] leading-relaxed text-faint">
-              Слова возвращаются ровно тогда, когда вы готовы их забыть.
-            </p>
+            {leechCount > 0 ? (
+              <Link
+                to="/review?weak=1"
+                className="mt-3 inline-block text-[11.5px] text-seal underline decoration-seal/30 underline-offset-4"
+              >
+                {leechCount} {plural(leechCount, ['трудная карточка', 'трудные карточки', 'трудных карточек'])}
+              </Link>
+            ) : (
+              <p className="mt-3 text-[11.5px] leading-relaxed text-faint">
+                Слова и грамматика возвращаются тогда, когда вы готовы их забыть.
+              </p>
+            )}
           </section>
 
           <section className="panel p-6">

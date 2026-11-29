@@ -39,7 +39,11 @@
     line-height: 1.5;
     letter-spacing: -0.005em;
     -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     overscroll-behavior-y: none;
+    /* Keep focused/scrolled controls clear of the fixed mobile nav. */
+    scroll-padding-bottom: 7rem;
   }
   h1,
   h2,
@@ -162,6 +166,12 @@
   .input:focus {
     border-color: var(--color-ink);
     outline: none;
+  }
+  /* 16px stops iOS Safari from zooming the whole page on focus. */
+  @media (max-width: 640px) {
+    .input {
+      font-size: 16px;
+    }
   }
   .kbd {
     display: inline-grid;

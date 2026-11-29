@@ -122,6 +122,7 @@ export interface LearnerState {
   days: Record<string, DayStat>
   lessons: Record<string, LessonProgress>
   words: Record<string, WordState>
+  grammar: Record<string, WordState>
   exercises: { correct: number; total: number }
   reviews: { correct: number; total: number }
   createdAt: number
