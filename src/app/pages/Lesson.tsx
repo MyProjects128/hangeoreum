@@ -546,7 +546,7 @@ function OrderExercise({
         {picked.length === 0 ? (
           <span className="self-center px-1 text-[12.5px] text-faint">Нажимайте на слова ниже</span>
         ) : (
-          picked.map((key, index) => {
+          picked.map((key) => {
             const token = bank.find((item) => item.key === key)?.token ?? ''
             return (
               <button
@@ -557,7 +557,6 @@ function OrderExercise({
                 className="rounded-xl border border-line bg-surface px-3 py-1.5 font-kr text-[17px] transition hover:border-ink"
               >
                 {token}
-                {checked && index === picked.length - 1 ? null : null}
               </button>
             )
           })

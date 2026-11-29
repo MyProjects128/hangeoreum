@@ -591,7 +591,7 @@ export const UNITS_B: Unit[] = [
         dialogue: {
           scene: 'Поиск станции метро',
           lines: [
-            { speaker: '안나', ko: '실례합니다. 시청역이 어디에 있어요?', rom: 'sillyehamnida. sichyeongnyeogi eodie isseoyo', ru: 'Извините, где станция Сичхон?' },
+            { speaker: '안나', ko: '실례합니다. 시청역이 어디에 있어요?', rom: 'sillyehamnida. sicheongnyeogi eodie isseoyo', ru: 'Извините, где станция Сичхон?' },
             { speaker: '민수', ko: '여기에서 왼쪽으로 가세요. 그리고 쭉 직진하세요.', rom: 'yeogiseo oenjjogeuro gaseyo. geurigo jjuk jikjinhaseyo', ru: 'Отсюда налево. И всё время прямо.' },
             { speaker: '안나', ko: '지하철로 가면 몇 분 걸려요?', rom: 'jihacheollo gamyeon myeot bun geollyeoyo', ru: 'Сколько минут на метро?' },
             { speaker: '민수', ko: '두 정거장이에요. 십 분쯤 걸려요.', rom: 'du jeonggeojangieyo. sip bunjjeum geollyeoyo', ru: 'Две остановки. Около десяти минут.' },

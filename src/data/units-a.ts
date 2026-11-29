@@ -119,7 +119,7 @@ export const UNITS_A: Unit[] = [
             { speaker: '민수', ko: '안나 씨는 어느 나라 사람이에요?', rom: 'anna ssineun eoneu nara saramieyo', ru: 'Анна, вы из какой страны?' },
             { speaker: '안나', ko: '저는 러시아 사람이에요. 민수 씨는요?', rom: 'jeoneun reosia saramieyo. minsu ssineunyo', ru: 'Я из России. А вы, Минсу?' },
             { speaker: '민수', ko: '저는 한국 사람이에요. 저도 학생이에요.', rom: 'jeoneun hanguk saramieyo. jeodo haksaengieyo', ru: 'Я кореец. Я тоже студент.' },
-            { speaker: '안나', ko: '아, 그래요? 저는 모스크바 사람이에요.', rom: 'a, geuraeyo? jeoneun moseukuba saramieyo', ru: 'А, правда? Я из Москвы.' },
+            { speaker: '안나', ko: '아, 그래요? 저는 모스크바 사람이에요.', rom: 'a, geuraeyo? jeoneun moseukeuba saramieyo', ru: 'А, правда? Я из Москвы.' },
             { speaker: '민수', ko: '아, 그래요? 반갑습니다.', rom: 'a, geuraeyo? bangapseumnida', ru: 'Вот как? Очень приятно.' },
           ],
         },

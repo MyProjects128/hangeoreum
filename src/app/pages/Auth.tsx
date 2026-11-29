@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 
+import { TOTAL_LESSONS, TOTAL_WORDS } from '../../data/course'
 import { useLearner } from '../../lib/store'
 import { cn } from '../lib/cx'
 
@@ -53,8 +54,8 @@ export function Auth() {
           </p>
         </div>
         <div className="flex items-center gap-8 text-[11.5px] text-faint">
-          <span>28 уроков</span>
-          <span>420 слов</span>
+          <span>{TOTAL_LESSONS} уроков</span>
+          <span>{TOTAL_WORDS} слов</span>
           <span>0 → B1</span>
         </div>
       </aside>

@@ -8,7 +8,7 @@ streaks, achievements and a weekly leaderboard.
 
 - **한글 unit** — four lessons for the alphabet, a reference page with audio and a
   letter trainer.
-- **Eight course units** — 420 words, grammar points with examples, and a dialogue
+- **Eight course units** — 356 words, grammar points with examples, and a dialogue
   per lesson. Content is in Korean with Russian translations.
 - **Exercise engine** — multiple choice both directions, listening, word-bank
   sentence building, particle cloze and pair matching. Wrong answers come back at

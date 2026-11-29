@@ -146,7 +146,10 @@ export function Home() {
             <div className="mt-5 flex items-center gap-5">
               <DailyRing value={todayXP} goal={state.goal} />
               <div className="text-[12.5px] leading-relaxed text-muted">
-                <p>{state.days[todayKey()]?.lessons ?? 0} уроков сегодня</p>
+                <p>
+                  {state.days[todayKey()]?.lessons ?? 0}{' '}
+                  {plural(state.days[todayKey()]?.lessons ?? 0, ['урок', 'урока', 'уроков'])} сегодня
+                </p>
                 <p className="mt-1">{week} XP за неделю</p>
                 <p className="mt-1 text-faint">Повторение тоже считается</p>
               </div>
