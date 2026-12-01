@@ -2,11 +2,12 @@ import { ArrowRight, RotateCw } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { TOTAL_LESSONS, WORDS, nextLessonAfter } from '../../data/course'
-import { formatLongDate, greeting, plural, todayKey, weeklyXp } from '../../lib/format'
+import { formatLongDate, plural, todayKey, weeklyXp } from '../../lib/format'
 import { leechIds } from '../../lib/srs'
 import { useLearner } from '../../lib/store'
 import { cn } from '../lib/cx'
-import { AudioButton, DailyRing, LevelChip } from '../components/ui'
+import { pageHint } from '../../shared/hints'
+import { AudioButton, DailyRing, Hint, LevelChip } from '../components/ui'
 
 export function Home() {
   const { state, todayXP, due, dueGrammar } = useLearner()
@@ -29,15 +30,14 @@ export function Home() {
     <div>
       <div className="flex flex-wrap items-start justify-between gap-8">
         <div>
-          <p className="eyebrow">
-            {greeting()} · {formatLongDate()}
-          </p>
+          <p className="eyebrow">{formatLongDate()}</p>
           <h1 className="mt-3 max-w-[18ch] text-[32px] font-medium leading-[1.08] sm:text-[40px]">
-            Ещё один шаг к&nbsp;разговору.
+            Создано для ЛОЛО
           </h1>
           <p className="mt-3 max-w-[52ch] text-[14.5px] leading-relaxed text-muted">
             От 한글 до уверенной беседы. Короткие уроки, живые диалоги и повторение, которое не даёт забыть.
           </p>
+          <Hint>{pageHint('home')}</Hint>
         </div>
         <blockquote className="hidden max-w-[250px] border-l border-line-strong pl-5 lg:block">
           <p className="font-kr text-[17px] leading-relaxed">천 리 길도 한 걸음부터.</p>
@@ -188,7 +188,7 @@ export function Home() {
               </Link>
             ) : (
               <p className="mt-3 text-[11.5px] leading-relaxed text-faint">
-                Слова и грамматика возвращаются тогда, когда вы готовы их забыть.
+                Слова и грамматика возвращаются тогда, когда ты уже начинаешь их забывать.
               </p>
             )}
           </section>
@@ -202,7 +202,7 @@ export function Home() {
               </Link>
             </div>
             <p className="mt-3 text-[11.5px] leading-relaxed text-faint">
-              {week === 0 ? 'Неделя только началась — заработайте первые XP.' : 'Каждый понедельник счёт начинается заново.'}
+              {week === 0 ? 'Неделя только началась — заработай первые XP.' : 'Каждый понедельник счёт начинается заново.'}
             </p>
           </section>
         </div>

@@ -34,14 +34,6 @@ export function plural(n: number, forms: [string, string, string]): string {
 export const formatLongDate = (date = new Date()): string =>
   new Intl.DateTimeFormat('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }).format(date)
 
-export function greeting(date = new Date()): string {
-  const hour = date.getHours()
-  if (hour < 5) return 'Доброй ночи'
-  if (hour < 12) return 'Доброе утро'
-  if (hour < 18) return 'Добрый день'
-  return 'Добрый вечер'
-}
-
 /** Short label for a due interval, e.g. «10 мин», «2 дн.». */
 export function intervalLabel(ms: number): string {
   if (ms < 3_600_000) return `${Math.max(1, Math.round(ms / 60_000))} мин`

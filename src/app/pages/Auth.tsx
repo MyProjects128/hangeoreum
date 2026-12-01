@@ -76,12 +76,12 @@ export function Auth() {
           <p className="mt-2 text-[13px] leading-relaxed text-muted">
             {mode === 'signup'
               ? 'Прогресс с этого устройства перейдёт в аккаунт. Дальше его можно открыть на любом устройстве.'
-              : 'Введите почту и пароль, чтобы вернуться к своему курсу.'}
+              : 'Введи почту и пароль, чтобы вернуться к своему курсу.'}
           </p>
 
           {!cloudConfigured ? (
             <p className="mt-6 rounded-xl border border-gold/30 bg-gold-soft px-4 py-3 text-[12px] leading-relaxed text-muted">
-              Supabase ещё не подключён в этой сборке. Добавьте VITE_SUPABASE_URL и VITE_SUPABASE_ANON_KEY в
+              Supabase ещё не подключён в этой сборке. Добавь VITE_SUPABASE_URL и VITE_SUPABASE_ANON_KEY в
               .env — форма заработает.
             </p>
           ) : null}
@@ -160,7 +160,7 @@ export function Auth() {
           </form>
 
           <p className="mt-5 text-center text-[11.5px] leading-relaxed text-faint">
-            Продолжая, вы соглашаетесь хранить учебный прогресс в Supabase. Пароль не виден никому, включая
+            Продолжая, ты соглашаешься хранить учебный прогресс в Supabase. Пароль не виден никому, включая
             автора приложения.
           </p>
           <Link to="/" className="mt-4 text-center text-[12px] text-muted underline decoration-line-strong underline-offset-4 hover:text-ink">

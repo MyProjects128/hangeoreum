@@ -7,7 +7,9 @@ import { answerMatches, buildExercises, type Exercise } from '../../lib/exercise
 import { hasKoreanVoice, speak, watchVoices } from '../../lib/speech'
 import { useLearner } from '../../lib/store'
 import { cn } from '../lib/cx'
-import { AudioButton, Progress, Stars } from '../components/ui'
+import { lessonHint } from '../../shared/hints'
+import { SPECIAL } from '../../shared/types'
+import { AudioButton, Hint, Progress, Stars } from '../components/ui'
 
 export function LessonPage() {
   const { id } = useParams()
@@ -166,6 +168,10 @@ function Intro({ entry, onStart }: { entry: LessonEntry; onStart: () => void }) 
         </p>
         <h1 className="mt-3 font-kr text-[36px] font-bold leading-tight sm:text-[42px]">{lesson.ko}</h1>
         <p className="mt-2 text-[15px] text-muted">{lesson.ru}</p>
+        {lesson.id === 'u1l1' ? (
+          <p className="mt-4 font-kr text-[19px] leading-snug">안녕하세요, {SPECIAL} 씨!</p>
+        ) : null}
+        <Hint>{lessonHint(lesson.id)}</Hint>
 
         {lesson.kind === 'words' ? (
           <>
@@ -274,7 +280,7 @@ function Intro({ entry, onStart }: { entry: LessonEntry; onStart: () => void }) 
         ) : null}
 
         <p className="mt-8 text-[12.5px] leading-relaxed text-faint">
-          Нажмите на слово или букву, чтобы услышать произношение. Дальше — упражнения: выбор, аудирование,
+          Нажми на слово или букву, чтобы услышать произношение. Дальше — упражнения: выбор, аудирование,
           ввод с клавиатуры, сборка фраз и пары.
         </p>
       </div>
@@ -326,7 +332,7 @@ function FeedbackBar({
               {correct ? praise : 'Пока нет'}
             </p>
             <p className="line-clamp-2 text-[11.5px] leading-snug text-muted sm:text-[12px]">
-              {note ?? (correct ? 'Продолжаем.' : 'Запомните правильный вариант.')}
+              {note ?? (correct ? 'Продолжаем.' : 'Запомни правильный вариант.')}
             </p>
           </div>
         </div>
@@ -439,7 +445,7 @@ function ChoiceExercise({
   return (
     <>
       <div className="text-center">
-        <p className="eyebrow">{exercise.optionsKo ? 'Выберите корейское слово' : 'Выберите перевод'}</p>
+        <p className="eyebrow">{exercise.optionsKo ? 'Выбери корейское слово' : 'Выбери перевод'}</p>
         <div className="mt-5 flex items-center justify-center gap-3">
           <p className={cn('leading-tight', exercise.promptKo ? 'font-kr text-[38px] sm:text-[46px]' : 'text-[24px] font-medium')}>
             {exercise.prompt}
@@ -526,7 +532,7 @@ function ListenExercise({
   return (
     <>
       <div className="text-center">
-        <p className="eyebrow">Слушайте и выберите перевод</p>
+        <p className="eyebrow">Слушай и выбери перевод</p>
         {voice ? (
           <>
             <button
@@ -589,7 +595,7 @@ function ListenExercise({
       ) : (
         <FeedbackBar
           correct={correct}
-          note={correct ? `«${exercise.audio}»` : `Вы слышали «${exercise.audio}» — ${exercise.answer}`}
+          note={correct ? `«${exercise.audio}»` : `Звучало «${exercise.audio}» — ${exercise.answer}`}
           onNext={next}
           praise={praise}
         />
@@ -731,7 +737,7 @@ function OrderExercise({
         )}
       >
         {picked.length === 0 ? (
-          <span className="self-center px-1 text-[12.5px] text-faint">Нажимайте на слова ниже</span>
+          <span className="self-center px-1 text-[12.5px] text-faint">Нажимай на слова ниже</span>
         ) : (
           picked.map((key) => {
             const token = bank.find((item) => item.key === key)?.token ?? ''

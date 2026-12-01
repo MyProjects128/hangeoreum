@@ -4,8 +4,9 @@ import { Link, useNavigate } from 'react-router'
 
 import { countStreak, levelForXp, todayKey } from '../../lib/format'
 import { GOALS, useLearner } from '../../lib/store'
+import { pageHint } from '../../shared/hints'
 import { cn } from '../lib/cx'
-import { Progress } from '../components/ui'
+import { Hint, Progress } from '../components/ui'
 
 const CLOUD_LABEL: Record<string, string> = {
   off: 'выключена',
@@ -43,6 +44,7 @@ export function Profile() {
       <p className="mt-2 text-[13.5px] text-muted">
         {user ? user.email : 'Прогресс хранится только на этом устройстве.'}
       </p>
+      <Hint className="mt-3">{pageHint('profile')}</Hint>
 
       <div className="mt-8 grid gap-5 md:grid-cols-2">
         <section className="panel p-6">
@@ -83,8 +85,8 @@ export function Profile() {
             <>
               <p className="mt-3 text-[13px] leading-relaxed text-muted">
                 {cloudConfigured
-                  ? 'Создайте аккаунт — прогресс сохранится в облаке, откроется лига недели, и можно будет продолжить с другого устройства.'
-                  : 'Синхронизация пока не подключена. Добавьте ключи Supabase в .env, чтобы включить аккаунты.'}
+                  ? 'Создай аккаунт — прогресс сохранится в облаке, откроется лига недели, и можно будет продолжить с другого устройства.'
+                  : 'Синхронизация пока не подключена. Добавь ключи Supabase в .env, чтобы включить аккаунты.'}
               </p>
               <Link to="/auth" className="btn btn-seal mt-5 w-full">
                 Войти или создать аккаунт
@@ -144,7 +146,7 @@ export function Profile() {
             </li>
             <li className="flex gap-3">
               <span className="font-kr text-[11px] text-faint">03</span>
-              Не пропускайте повторение: интервалы подбираются под вас.
+              Не пропускай повторение: интервалы подбираются под тебя.
             </li>
             <li className="flex gap-3">
               <span className="font-kr text-[11px] text-faint">04</span>

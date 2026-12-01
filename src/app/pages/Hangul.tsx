@@ -13,10 +13,11 @@ import {
 } from '../../data/hangul'
 import { HANGUL_UNIT } from '../../data/course'
 import { speak } from '../../lib/speech'
+import { pageHint } from '../../shared/hints'
 import { useLearner } from '../../lib/store'
 import type { Letter } from '../../shared/types'
 import { cn } from '../lib/cx'
-import { Progress } from '../components/ui'
+import { Hint, Progress } from '../components/ui'
 
 const POOL = [...CONSONANTS, ...VOWELS, ...COMPOUND_VOWELS, ...DOUBLE_CONSONANTS, ...BATCHIM]
 
@@ -79,6 +80,7 @@ export function Hangul() {
         <div>
           <p className="eyebrow">Хангыль</p>
           <h1 className="mt-3 text-[32px] font-medium leading-tight sm:text-[38px]">Читать — с первого вечера</h1>
+          <Hint>{pageHint('hangul')}</Hint>
           <p className="mt-3 max-w-[58ch] text-[14px] leading-relaxed text-muted">
             Корейская письменность складывается из простых форм. Выучите 24 базовые буквы — и сможете читать
             вывески, меню и имена. Звук подскажет голос системы.
@@ -102,9 +104,9 @@ export function Hangul() {
             <p className="eyebrow">Тренажёр</p>
             {drill === 'idle' ? (
               <>
-                <h2 className="mt-3 text-[22px] font-medium">Проверьте себя</h2>
+                <h2 className="mt-3 text-[22px] font-medium">Проверь себя</h2>
                 <p className="mt-2 max-w-[38ch] text-[13px] leading-relaxed text-muted">
-                  Восемь случайных букв. Выберите звук — и запомните форму. Без таймера и давления.
+                  Восемь случайных букв. Выбери звук — и запомни форму. Без таймера и давления.
                 </p>
                 <button type="button" className="btn btn-primary mt-5" onClick={start}>
                   Начать проверку <ArrowRight size={15} />

@@ -1,11 +1,11 @@
 import { ArrowRight, Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-
 import { formatLongDate, plural, weekKey, weeklyXp } from '../../lib/format'
 import { useLearner } from '../../lib/store'
 import { supabase } from '../../lib/supabase'
-import { EmptyState, Progress, Spinner } from '../components/ui'
+import { pageHint } from '../../shared/hints'
+import { EmptyState, Hint, Progress, Spinner } from '../components/ui'
 
 interface Row {
   rank: number
@@ -62,21 +62,21 @@ export function Leagues() {
       if (!active) return
       if (syncError) {
         setLoading(false)
-        setError('Не получилось синхронизировать неделю. Попробуйте обновить страницу.')
+        setError('Не получилось синхронизировать неделю. Попробуй обновить страницу.')
         return
       }
       const { data: joined, error: joinError } = await supabase.rpc('league_join')
       if (!active) return
       if (joinError) {
         setLoading(false)
-        setError('Не получилось открыть лигу. Попробуйте обновить страницу.')
+        setError('Не получилось открыть лигу. Попробуй обновить страницу.')
         return
       }
       const { data, error: tableError } = await supabase.rpc('league_table')
       if (!active) return
       setLoading(false)
       if (tableError) {
-        setError('Не получилось загрузить таблицу. Попробуйте обновить страницу.')
+        setError('Не получилось загрузить таблицу. Попробуй обновить страницу.')
         return
       }
       const joinedRow = (joined?.[0] as Meta | undefined) ?? null
@@ -98,10 +98,11 @@ export function Leagues() {
           </p>
           <h1 className="mt-3 text-[30px] font-medium sm:text-[36px]">Спокойная гонка</h1>
           <p className="mt-2 text-[13px] text-muted">{range}</p>
+          <Hint className="mt-3">{pageHint('leagues')}</Hint>
         </div>
         <div className="text-right">
           <p className="text-[28px] font-medium tabular-nums leading-none">{mine}</p>
-          <p className="mt-1 text-[11px] text-faint">ваших XP за неделю</p>
+          <p className="mt-1 text-[11px] text-faint">XP за неделю</p>
         </div>
       </div>
 
@@ -109,7 +110,7 @@ export function Leagues() {
         <div className="mt-8">
           <EmptyState
             title="Лига — для тех, кто вошёл"
-            text="Создайте аккаунт, чтобы сохранять прогресс в облаке и видеть, как идут другие ученики. Без аккаунта всё работает локально."
+            text="Создай аккаунт, чтобы сохранять прогресс в облаке и видеть, как идут другие ученики. Без аккаунта всё работает локально."
           >
             <div className="flex flex-wrap justify-center gap-2.5">
               <Link to="/auth" className="btn btn-seal">
@@ -125,7 +126,7 @@ export function Leagues() {
         <div className="mt-8">
           <EmptyState
             title="Синхронизация не настроена"
-            text="Добавьте публичные ключи Supabase в .env — и лига заработает. Прогресс уже хранится на этом устройстве."
+            text="Добавь публичные ключи Supabase в .env — и лига заработает. Прогресс уже хранится на этом устройстве."
           />
         </div>
       ) : (
@@ -153,7 +154,7 @@ export function Leagues() {
             <div className="px-5 py-10 text-center">
               <p className="font-kr text-[22px]">첫 번째</p>
               <p className="mt-2 text-[13px] text-muted">
-                Вы пока единственный в этой группе. Пройдите урок — счёт обновится автоматически.
+                В группе пока только ты. Пройди урок — счёт обновится автоматически.
               </p>
             </div>
           ) : (
@@ -186,7 +187,7 @@ export function Leagues() {
                         <p className="truncate text-[13.5px]">
                           {row.username}
                           {row.is_me ? (
-                            <span className="ml-2 text-[10px] uppercase tracking-[0.14em] text-seal">вы</span>
+                            <span className="ml-2 text-[10px] uppercase tracking-[0.14em] text-seal">ты</span>
                           ) : null}
                           {top && rows.length >= 4 ? (
                             <span className="ml-2 text-[9px] uppercase tracking-[0.12em] text-gold">выше</span>

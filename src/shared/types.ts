@@ -1,5 +1,8 @@
 // Types shared by the curriculum data, the progress store and the UI.
 
+/** The learner this course was built for. */
+export const SPECIAL = 'Lolo'
+
 export const BRAND = '한걸음'
 export const BRAND_SUB = 'корейский с нуля'
 export const BRAND_LATIN = 'Han-georeum'

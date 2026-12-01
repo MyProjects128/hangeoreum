@@ -32,6 +32,20 @@ export function AudioButton({
   )
 }
 
+/** A short personal note under a page or lesson title. */
+export function Hint({ children, className = 'mt-4' }: { children: ReactNode; className?: string }) {
+  return (
+    <p
+      className={cn(
+        'max-w-[52ch] border-l-2 border-seal/25 pl-3 text-[12.5px] leading-relaxed text-muted',
+        className,
+      )}
+    >
+      {children}
+    </p>
+  )
+}
+
 export function DailyRing({
   value,
   goal,

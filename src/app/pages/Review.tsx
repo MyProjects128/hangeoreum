@@ -15,8 +15,9 @@ import { speak } from '../../lib/speech'
 import { aheadIds, forecast, leechIds, previewInterval } from '../../lib/srs'
 import { useLearner } from '../../lib/store'
 import type { LearnerState, Rating, WordState } from '../../shared/types'
+import { pageHint } from '../../shared/hints'
 import { cn } from '../lib/cx'
-import { EmptyState, Progress } from '../components/ui'
+import { EmptyState, Hint, Progress } from '../components/ui'
 
 type Card = { kind: 'word'; word: CourseWord } | { kind: 'grammar'; card: CourseGrammar }
 
@@ -169,9 +170,10 @@ export function Review() {
         </h1>
         <p className="mt-3 text-[14px] leading-relaxed text-muted">
           {weakMode
-            ? 'Здесь слова и правила, которые вы чаще всего забывали. Оценка «Легко» постепенно выведет их из этого списка.'
-            : 'Слова и грамматика из пройденных уроков — ровно тогда, когда мозг готов их забыть. Чем больше уроков вы прошли, тем полезнее эта страница.'}
+            ? 'Здесь слова и правила, которые ты чаще всего забываешь. Оценка «Легко» постепенно выведет их из этого списка.'
+            : 'Слова и грамматика из пройденных уроков — ровно тогда, когда мозг готов их забыть. Чем больше уроков ты проходишь, тем полезнее эта страница.'}
         </p>
+        <Hint>{pageHint('review')}</Hint>
 
         <div className="mt-7 grid grid-cols-3 divide-x divide-line rounded-2xl border border-line bg-surface/70">
           {[
@@ -197,10 +199,10 @@ export function Review() {
             }
             text={
               weakMode
-                ? 'Ошибайтесь смело: слова с тремя провалами попадут сюда автоматически.'
+                ? 'Ошибайся смело: слова с тремя провалами попадут сюда автоматически.'
                 : Object.keys(state.words).length || Object.keys(state.grammar).length
                   ? 'Следующая партия придёт завтра. Можно пройти новый урок, повторить заранее или потренировать хангыль.'
-                  : 'Пройдите первый урок — его слова и грамматика попадут в повторение автоматически.'
+                  : 'Пройди первый урок — его слова и грамматика попадут в повторение автоматически.'
             }
           >
             <div className="flex flex-wrap justify-center gap-2.5">
@@ -314,7 +316,7 @@ export function Review() {
             {!revealed && typeable ? (
               <form onSubmit={checkTyped} className="mx-auto mt-6 max-w-[320px]">
                 <label className="block text-[11.5px] text-muted" htmlFor="review-answer">
-                  Введите перевод по-русски
+                  Введи перевод по-русски
                 </label>
                 <input
                   id="review-answer"

@@ -4,7 +4,8 @@ import { Link, useNavigate } from 'react-router'
 import { COURSE, LESSONS, TOTAL_LESSONS, nextLessonAfter, type LessonEntry } from '../../data/course'
 import { useLearner } from '../../lib/store'
 import { cn } from '../lib/cx'
-import { LevelChip, Progress } from '../components/ui'
+import { pageHint } from '../../shared/hints'
+import { Hint, LevelChip, Progress } from '../components/ui'
 
 const LEVELS = ['A0', 'A1', 'A2', 'B1'] as const
 
@@ -25,6 +26,7 @@ export function Path() {
             {TOTAL_LESSONS} уроков · от хангыля до уверенного B1. Уроки открываются по порядку — так проще не
             потеряться, а пройденное возвращается в повторение по интервалам.
           </p>
+          <Hint>{pageHint('path')}</Hint>
         </div>
         <div className="min-w-[210px]">
           <div className="flex justify-between text-[12px] text-muted">
@@ -152,7 +154,7 @@ export function Path() {
       </div>
 
       <p className="mt-14 border-t border-line pt-6 text-center text-[12px] text-faint">
-        Хотите повторить слова? <Link to="/review" className="text-seal underline decoration-seal/30 underline-offset-4">Откройте повторение</Link>.
+        Хочешь повторить слова? <Link to="/review" className="text-seal underline decoration-seal/30 underline-offset-4">Открой повторение</Link>.
       </p>
     </div>
   )

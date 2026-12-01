@@ -132,7 +132,7 @@ function reverseExercise(
     options: choiceOptions(word.ko, extra, ALL_KO),
     optionsKo: true,
     answer: word.ko,
-    hint: 'Выберите корейское слово',
+    hint: 'Выбери корейское слово',
     wordId,
     warm,
   }
@@ -317,7 +317,7 @@ function hangulChoice(id: string, letter: Letter, letters: Letter[], mode: 'glyp
     ),
     optionsKo: false,
     answer: letter.exampleRom,
-    hint: 'Прочитайте слог',
+    hint: 'Прочитай слог',
   }
 }
 

@@ -21,16 +21,16 @@ export function achievements(state: LearnerState): Achievement[] {
   ).size
 
   const list: Omit<Achievement, 'done'>[] = [
-    { id: 'first-step', title: 'Первый шаг', note: 'Пройдите первый урок', value: Math.min(completed, 1), target: 1 },
-    { id: 'five-lessons', title: 'В ритме', note: 'Пройдите 5 уроков', value: Math.min(completed, 5), target: 5 },
-    { id: 'hangul', title: 'Читаю хангыль', note: 'Пройдите все 4 урока алфавита', value: LESSONS.slice(0, 4).filter((entry) => entry.lesson.id in state.lessons).length, target: 4 },
-    { id: 'first-unit', title: 'Первая встреча', note: 'Закройте целый раздел', value: Math.min(unitsDone, 1), target: 1 },
-    { id: 'streak-7', title: 'Неделя подряд', note: 'Занимайтесь 7 дней без пропусков', value: Math.min(streak, 7), target: 7 },
+    { id: 'first-step', title: 'Первый шаг', note: 'Пройди первый урок', value: Math.min(completed, 1), target: 1 },
+    { id: 'five-lessons', title: 'В ритме', note: 'Пройди 5 уроков', value: Math.min(completed, 5), target: 5 },
+    { id: 'hangul', title: 'Читаю хангыль', note: 'Пройди все 4 урока алфавита', value: LESSONS.slice(0, 4).filter((entry) => entry.lesson.id in state.lessons).length, target: 4 },
+    { id: 'first-unit', title: 'Первая встреча', note: 'Закрой целый раздел', value: Math.min(unitsDone, 1), target: 1 },
+    { id: 'streak-7', title: 'Неделя подряд', note: 'Занимайся 7 дней без пропусков', value: Math.min(streak, 7), target: 7 },
     { id: 'streak-30', title: 'Месяц подряд', note: '30 дней с корейским', value: Math.min(streak, 30), target: 30 },
     { id: 'words-100', title: 'Сто слов', note: '100 слов в памяти', value: Math.min(strong, 100), target: 100 },
     { id: 'perfect-3', title: 'Без ошибок', note: '3 урока на три звезды', value: Math.min(perfect, 3), target: 3 },
     { id: 'reviews-100', title: 'Память', note: '100 повторений', value: Math.min(state.reviews.total, 100), target: 100 },
-    { id: 'course', title: 'До B1', note: 'Пройдите весь курс', value: Math.min(completed, TOTAL_LESSONS), target: TOTAL_LESSONS },
+    { id: 'course', title: 'До B1', note: 'Пройди весь курс', value: Math.min(completed, TOTAL_LESSONS), target: TOTAL_LESSONS },
   ]
 
   return list.map((item) => ({ ...item, done: item.value >= item.target }))

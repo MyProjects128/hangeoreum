@@ -1,7 +1,7 @@
 import { Flame, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
-
 import { TOTAL_LESSONS, TOTAL_WORDS, WORDS } from '../../data/course'
+import { pageHint } from '../../shared/hints'
 import { achievements, courseProgress } from '../../lib/achievements'
 import {
   countStreak,
@@ -14,7 +14,7 @@ import {
 } from '../../lib/format'
 import { useLearner } from '../../lib/store'
 import { cn } from '../lib/cx'
-import { Progress } from '../components/ui'
+import { Hint, Progress } from '../components/ui'
 
 export function Stats() {
   const { state, reset } = useLearner()
@@ -50,7 +50,8 @@ export function Stats() {
   return (
     <div className="mx-auto max-w-4xl">
       <p className="eyebrow">Прогресс</p>
-      <h1 className="mt-3 text-[32px] font-medium sm:text-[36px]">Ваш маршрут</h1>
+      <h1 className="mt-3 text-[32px] font-medium sm:text-[36px]">Твой маршрут</h1>
+      <Hint>{pageHint('stats')}</Hint>
 
       <section className="panel mt-7 overflow-hidden">
         <div className="grid md:grid-cols-[1.3fr_1fr]">

@@ -184,10 +184,10 @@ function authMessage(message: string): string {
   if (lower.includes('email not confirmed')) return 'Сначала подтвердите почту — проверьте ящик.'
   if (lower.includes('already registered')) return 'Аккаунт с этой почтой уже существует.'
   if (lower.includes('database error') || lower.includes('username_taken') || lower.includes('duplicate key'))
-    return 'Это имя уже занято. Придумайте другое.'
+    return 'Это имя уже занято. Придумай другое.'
   if (lower.includes('password')) return 'Пароль должен быть не короче 6 символов.'
   if (lower.includes('rate limit')) return 'Слишком много попыток. Подождите минуту.'
-  return 'Не получилось. Попробуйте ещё раз.'
+  return 'Не получилось. Попробуй ещё раз.'
 }
 
 export function LearnerProvider({ children }: { children: ReactNode }) {
@@ -425,8 +425,8 @@ export function LearnerProvider({ children }: { children: ReactNode }) {
       return { error: 'Имя: 3–20 символов, латиница, цифры и подчёркивание.' }
     }
     const { data: available, error: check } = await supabase.rpc('username_available', { candidate })
-    if (check) return { error: 'Не удалось проверить имя. Попробуйте ещё раз.' }
-    if (!available) return { error: 'Это имя уже занято. Придумайте другое.' }
+    if (check) return { error: 'Не удалось проверить имя. Попробуй ещё раз.' }
+    if (!available) return { error: 'Это имя уже занято. Придумай другое.' }
     const { error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
