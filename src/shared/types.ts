@@ -60,7 +60,11 @@ export interface Letter {
 
 export interface Note {
   title: string
+  /** Plain-language reason to care, same shape as a grammar point's «why». */
+  why?: string
   text: string
+  /** One short example, already romanised and translated. */
+  example?: string
 }
 
 interface LessonBase {

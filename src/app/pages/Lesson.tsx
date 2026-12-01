@@ -175,24 +175,20 @@ function Explain({ entry, onStart }: { entry: LessonEntry; onStart: () => void }
           entry.unit.level === 'A0' || entry.unit.level === 'A1' ? (
             <section className="mt-6 space-y-3">
               {lesson.grammar.map((point, index) => (
-                <div key={point.pattern} className="panel p-5">
-                  <p className="eyebrow">{whyLabel(index)}</p>
-                  <p className="mt-1.5 text-[14.5px] leading-snug">{point.why ?? point.ru}</p>
-                  <p className="mt-3 font-kr text-[16.5px] font-bold leading-snug">{point.pattern}</p>
-                  <p className="mt-1 text-[13.5px] leading-relaxed text-muted">{point.note}</p>
-                  {point.examples[0] ? (
-                    <div className="mt-3 flex items-start gap-2 border-t border-line pt-3">
-                      <div className="min-w-0 flex-1">
-                        <p className="font-kr text-[15.5px] leading-snug">{point.examples[0].ko}</p>
-                        <p className="mt-0.5 text-[12.5px] leading-snug text-muted">{point.examples[0].ru}</p>
-                      </div>
-                      <AudioButton text={point.examples[0].ko} />
-                    </div>
-                  ) : null}
-                  <p className="mt-3 text-[10.5px] uppercase tracking-[0.16em] text-seal">
-                    {practiceLine(`${lesson.id}-${index}`)}
-                  </p>
-                </div>
+                <RuleCard
+                  key={point.pattern}
+                  index={index}
+                  seed={`${lesson.id}-${index}`}
+                  why={point.why ?? point.ru}
+                  heading={point.pattern}
+                  detail={point.note}
+                  korean
+                  example={
+                    point.examples[0]
+                      ? { ko: point.examples[0].ko, text: point.examples[0].ru }
+                      : undefined
+                  }
+                />
               ))}
             </section>
           ) : (
@@ -225,14 +221,19 @@ function Explain({ entry, onStart }: { entry: LessonEntry; onStart: () => void }
             </section>
           )
         ) : lesson.notes.length > 0 ? (
-          <div className="mt-7 space-y-4">
-            {lesson.notes.map((note) => (
-              <div key={note.title} className="border-l-2 border-seal/30 pl-4">
-                <p className="text-[13.5px] font-medium">{note.title}</p>
-                <p className="mt-1 text-[13px] leading-relaxed text-muted">{note.text}</p>
-              </div>
+          <section className="mt-6 space-y-3">
+            {lesson.notes.map((note, index) => (
+              <RuleCard
+                key={note.title}
+                index={index}
+                seed={`${lesson.id}-${index}`}
+                why={note.why ?? note.title}
+                heading={note.title}
+                detail={note.text}
+                example={note.example ? { ko: note.example } : undefined}
+              />
             ))}
-          </div>
+          </section>
         ) : null}
       </div>
 
@@ -245,6 +246,43 @@ function Explain({ entry, onStart }: { entry: LessonEntry; onStart: () => void }
         </div>
       </div>
     </>
+  )
+}
+
+function RuleCard({
+  index,
+  seed,
+  why,
+  heading,
+  detail,
+  korean,
+  example,
+}: {
+  index: number
+  seed: string
+  why: string
+  heading: string
+  detail: string
+  korean?: boolean
+  example?: { ko: string; text?: string }
+}) {
+  return (
+    <div className="panel p-5">
+      <p className="eyebrow">{whyLabel(index)}</p>
+      <p className="mt-1.5 text-[14.5px] leading-snug">{why}</p>
+      <p className={cn('mt-3 text-[16.5px] font-bold leading-snug', korean && 'font-kr')}>{heading}</p>
+      <p className="mt-1 text-[13.5px] leading-relaxed text-muted">{detail}</p>
+      {example ? (
+        <div className="mt-3 flex items-start gap-2 border-t border-line pt-3">
+          <div className="min-w-0 flex-1">
+            <p className="font-kr text-[15.5px] leading-snug">{example.ko}</p>
+            {example.text ? <p className="mt-0.5 text-[12.5px] leading-snug text-muted">{example.text}</p> : null}
+          </div>
+          {example.text ? <AudioButton text={example.ko} /> : null}
+        </div>
+      ) : null}
+      <p className="mt-3 text-[12px] leading-relaxed text-seal">Попробуй: {practiceLine(seed)}</p>
+    </div>
   )
 }
 
