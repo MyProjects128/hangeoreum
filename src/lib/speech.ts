@@ -30,14 +30,32 @@ export function koreanVoiceAvailable(): boolean {
   return Boolean(cachedVoice ?? koreanVoice())
 }
 
+const koreanListeners = new Set<(speaking: boolean) => void>()
+
+function notifyKorean(speaking: boolean): void {
+  koreanListeners.forEach((listener) => listener(speaking))
+}
+
+/** Notifies whether a Korean word is sounding right now, so the mascot can mouth it. */
+export function onKoreanSpeaking(listener: (speaking: boolean) => void): () => void {
+  koreanListeners.add(listener)
+  return () => {
+    koreanListeners.delete(listener)
+  }
+}
+
 export function speak(text: string, rate = 0.88): void {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
   const synth = window.speechSynthesis
   synth.cancel()
+  notifyKorean(false)
   const utterance = new SpeechSynthesisUtterance(text)
   utterance.lang = 'ko-KR'
   utterance.rate = rate
   const voice = cachedVoice ?? koreanVoice()
   if (voice) utterance.voice = voice
+  utterance.onstart = () => notifyKorean(true)
+  utterance.onend = () => notifyKorean(false)
+  utterance.onerror = () => notifyKorean(false)
   synth.speak(utterance)
 }

@@ -290,6 +290,46 @@
     transform: rotate(18deg);
   }
 }
+@keyframes mascot-chatter {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  14% {
+    transform: rotate(22deg);
+  }
+  30% {
+    transform: rotate(4deg);
+  }
+  46% {
+    transform: rotate(18deg);
+  }
+  60%,
+  74% {
+    transform: rotate(0deg);
+  }
+  86% {
+    transform: rotate(13deg);
+  }
+}
+@keyframes mascot-gesture {
+  0%,
+  100% {
+    transform: rotate(0deg) translate(0, 0);
+  }
+  18% {
+    transform: rotate(-36deg) translate(-2px, -5px);
+  }
+  40% {
+    transform: rotate(-14deg) translate(0, -1px);
+  }
+  62% {
+    transform: rotate(-32deg) translate(-2px, -4px);
+  }
+  84% {
+    transform: rotate(-6deg) translate(0, 0);
+  }
+}
 @keyframes mascot-tail {
   0%,
   100% {
@@ -326,8 +366,31 @@
 .mascot-wing,
 .mascot-tail,
 .mascot-beak,
-.mascot-spark {
+.mascot-spark,
+.mascot-head {
   transform-box: fill-box;
+}
+/* Профиль и анфас: голова разворачивается к читателю и обратно. */
+.mascot-head {
+  transform-origin: 50% 68%;
+  transition:
+    opacity 300ms ease,
+    transform 340ms cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+.mascot-head--front {
+  opacity: 0;
+  transform: scale(0.92);
+}
+.mascot.is-facing .mascot-head--side {
+  opacity: 0;
+  transform: scale(0.95) rotate(-7deg);
+}
+.mascot.is-facing .mascot-head--front {
+  opacity: 1;
+  transform: scale(1.02);
+}
+.mascot-head--front .mascot-beak {
+  transform-origin: 50% 12%;
 }
 .mascot-body {
   transform-origin: 50% 100%;
@@ -349,11 +412,23 @@
   transform-origin: 0% 0%;
   animation: mascot-beak 4.2s ease-in-out infinite;
 }
+/* Клюв говорит словами, а не строчит: открывается с паузами и лёгким перебором. */
 .mascot.is-talking .mascot-beak {
-  animation: mascot-beak 0.28s ease-in-out infinite;
+  animation: mascot-chatter 0.46s ease-in-out infinite;
 }
 .mascot.is-talking .mascot-wing {
-  animation-duration: 0.55s;
+  animation-duration: 1.4s;
+}
+/* Корейское слово звучит — клюв повторяет его громче и чаще. */
+.mascot.is-mouthing .mascot-beak {
+  animation: mascot-chatter 0.26s ease-in-out infinite;
+}
+.mascot.is-mouthing .mascot-spark {
+  animation-duration: 0.6s;
+}
+/* Крыло приподнимается, будто птица объясняет мысль. */
+.mascot.is-gesturing .mascot-wing {
+  animation: mascot-gesture 1.5s ease-in-out 1;
 }
 .mascot-spark {
   transform-origin: 50% 50%;
