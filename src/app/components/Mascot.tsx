@@ -172,9 +172,25 @@ function Sparrow({
             stroke="#6a5940"
             strokeWidth="2.4"
           />
-          <ellipse cx="74" cy="94" rx="20" ry="21" fill="#f6ecd8" />
+          <ellipse cx="76" cy="94" rx="20" ry="21" fill="#f6ecd8" />
 
-          {/* крыло */}
+          {/* шарф и его свисающий конец на груди */}
+          <path
+            d="M48 70q26 13 52 1l3 10q-29 13-58 0z"
+            fill="var(--color-seal)"
+            stroke="#7d2f1f"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M86 77l3 20q6 2 7-4l-2-16q-4 2-8 0z"
+            fill="var(--color-seal-deep)"
+            stroke="#7d2f1f"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+
+          {/* крыло поверх свитера: его видно, когда птица им объясняет */}
           <g className="mascot-wing">
             <ellipse
               cx="51"
@@ -195,40 +211,13 @@ function Sparrow({
             />
           </g>
 
-          {/* шарф */}
-          <path
-            d="M48 70q26 13 52 1l3 10q-29 13-58 0z"
-            fill="var(--color-seal)"
-            stroke="#7d2f1f"
-            strokeWidth="2"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M57 79l-6 22q7 2 10-2l4-18z"
-            fill="var(--color-seal-deep)"
-            stroke="#7d2f1f"
-            strokeWidth="2"
-            strokeLinejoin="round"
-          />
-
           {/* голова в профиль */}
           <g className="mascot-head mascot-head--side">
             <circle cx="75" cy="46" r="26" fill="#e3c79b" stroke="#6a5940" strokeWidth="2.4" />
             <path d="M52 33a26 26 0 0 1 46 0a31 22 0 0 0-46 0z" fill="#cbaa72" />
-            <path
-              d="M64 23q-3-10 6-12q3 8-2 11z"
-              fill="#cbaa72"
-              stroke="#6a5940"
-              strokeWidth="1.8"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M80 21q3-10 11-7q-2 7-7 9z"
-              fill="#cbaa72"
-              stroke="#6a5940"
-              strokeWidth="1.8"
-              strokeLinejoin="round"
-            />
+
+            {/* тёмная маковка воробья, без ушей */}
+            <path d="M68 20q4-2 8 0q-3 3-4 4q-2-1-4-4z" fill="#b9985e" opacity="0.5" />
 
             <circle cx="89" cy="58" r="5.5" fill="var(--color-seal)" opacity="0.28" />
 
@@ -237,45 +226,33 @@ function Sparrow({
               <circle cx="86.3" cy="42.6" r="1.2" fill="#fffdf8" />
             </g>
 
-            <path
-              d="M96 50q17 2 18 6-1 4-18 5z"
-              fill="#d9a94a"
-              stroke="#6a5940"
-              strokeWidth="2"
-              strokeLinejoin="round"
-            />
             <g className="mascot-beak">
               <path
-                d="M95 60q13 0 13 4-4 7-13 3z"
+                d="M96 54q13 0 18 0q-2 5-18 4z"
                 fill="#b9862f"
                 stroke="#6a5940"
                 strokeWidth="2"
                 strokeLinejoin="round"
               />
             </g>
+            <path
+              d="M96 47q18 2 19 6q-1 3-19 4z"
+              fill="#d9a94a"
+              stroke="#6a5940"
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
           </g>
 
           {/* голова анфас: птица поворачивается к читателю */}
           <g className="mascot-head mascot-head--front">
             <circle cx="75" cy="45" r="26" fill="#e3c79b" stroke="#6a5940" strokeWidth="2.4" />
             <path d="M51 33a26 26 0 0 1 48 0a32 21 0 0 0-48 0z" fill="#cbaa72" />
-            <path
-              d="M63 22q-4-10 5-13q4 8 0 12z"
-              fill="#cbaa72"
-              stroke="#6a5940"
-              strokeWidth="1.8"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M80 21q4-9 11-6q-3 7-8 9z"
-              fill="#cbaa72"
-              stroke="#6a5940"
-              strokeWidth="1.8"
-              strokeLinejoin="round"
-            />
 
-            <circle cx="57" cy="53" r="4.6" fill="var(--color-seal)" opacity="0.24" />
-            <circle cx="93" cy="53" r="4.6" fill="var(--color-seal)" opacity="0.24" />
+            <path d="M71 20h8q-1 4-4 4t-4-4z" fill="#b9985e" opacity="0.5" />
+
+            <circle cx="56" cy="52" r="4.6" fill="var(--color-seal)" opacity="0.24" />
+            <circle cx="94" cy="52" r="4.6" fill="var(--color-seal)" opacity="0.24" />
 
             <g className="mascot-eye">
               <circle cx="66" cy="43" r="3.6" fill="#241f18" />
@@ -284,22 +261,24 @@ function Sparrow({
               <circle cx="85.2" cy="41.7" r="1.1" fill="#fffdf8" />
             </g>
 
+            {/* клюв смотрит на читателя: сверху широкая спинка, снизу — подклювье */}
+            <g className="mascot-beak">
+              <path
+                d="M68 53q7 2 14 0q-2 5-7 6q-5-1-7-6z"
+                fill="#b9862f"
+                stroke="#6a5940"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              />
+            </g>
             <path
-              d="M66 52q9-4 18 0l-9 7z"
+              d="M68 48q7-3 14 0q-1 6-7 9q-6-3-7-9z"
               fill="#d9a94a"
               stroke="#6a5940"
               strokeWidth="2"
               strokeLinejoin="round"
             />
-            <g className="mascot-beak">
-              <path
-                d="M66 55q9 5 18 0q-3 7-9 8q-6-1-9-8z"
-                fill="#b9862f"
-                stroke="#6a5940"
-                strokeWidth="2"
-                strokeLinejoin="round"
-              />
-            </g>
+            <path d="M75 49v6" stroke="#8f7443" strokeWidth="1.4" strokeLinecap="round" opacity="0.6" />
           </g>
         </g>
 
