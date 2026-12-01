@@ -251,3 +251,114 @@
   scrollbar-width: thin;
   scrollbar-color: var(--color-line-strong) transparent;
 }
+
+/* Чамсэ — воробей урока: дышит, моргает, машет крылом и говорит клювом. */
+@keyframes mascot-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes mascot-blink {
+  0%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.12);
+  }
+}
+@keyframes mascot-wing {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-14deg);
+  }
+}
+@keyframes mascot-beak {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(18deg);
+  }
+}
+@keyframes mascot-tail {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-7deg);
+  }
+}
+@keyframes mascot-spark {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 0.75;
+    transform: translateY(-3px);
+  }
+}
+@keyframes mascot-caret {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    opacity: 0.15;
+  }
+}
+
+.mascot-body,
+.mascot-eye,
+.mascot-wing,
+.mascot-tail,
+.mascot-beak,
+.mascot-spark {
+  transform-box: fill-box;
+}
+.mascot-body {
+  transform-origin: 50% 100%;
+  animation: mascot-bob 4.2s ease-in-out infinite;
+}
+.mascot-eye {
+  transform-origin: 50% 50%;
+  animation: mascot-blink 5.4s ease-in-out infinite;
+}
+.mascot-wing {
+  transform-origin: 55% 15%;
+  animation: mascot-wing 4.2s ease-in-out infinite;
+}
+.mascot-tail {
+  transform-origin: 100% 40%;
+  animation: mascot-tail 4.2s ease-in-out infinite;
+}
+.mascot-beak {
+  transform-origin: 0% 0%;
+  animation: mascot-beak 4.2s ease-in-out infinite;
+}
+.mascot.is-talking .mascot-beak {
+  animation: mascot-beak 0.28s ease-in-out infinite;
+}
+.mascot.is-talking .mascot-wing {
+  animation-duration: 0.55s;
+}
+.mascot-spark {
+  transform-origin: 50% 50%;
+  animation: mascot-spark 0.9s ease-in-out infinite;
+}
+.mascot-caret {
+  animation: mascot-caret 0.9s steps(1, end) infinite;
+}

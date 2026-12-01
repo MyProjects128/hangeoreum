@@ -8,7 +8,9 @@ import { hasKoreanVoice, speak, watchVoices } from '../../lib/speech'
 import { useLearner } from '../../lib/store'
 import { cn } from '../lib/cx'
 import { lessonHint, practiceLine, whyLabel } from '../../shared/hints'
+import { doneLine, explainLine, introLine, runLine } from '../../shared/mascot'
 import { SPECIAL } from '../../shared/types'
+import { Mascot } from '../components/Mascot'
 import { AudioButton, Hint, Progress, Stars } from '../components/ui'
 
 export function LessonPage() {
@@ -80,6 +82,10 @@ function LessonRunner({ entry }: { entry: LessonEntry }) {
   }
 
   useEffect(() => {
+    window.scrollTo({ top: 0 })
+  }, [stage])
+
+  useEffect(() => {
     if (stage !== 'done' || !result || finished.current) return
     finished.current = true
     completeLesson(lesson, {
@@ -125,6 +131,7 @@ function LessonRunner({ entry }: { entry: LessonEntry }) {
         <Explain entry={entry} onStart={() => setStage('run')} />
       ) : stage === 'run' ? (
         <div className="mx-auto w-full max-w-2xl flex-1 px-5 pb-40 pt-8 sm:px-6 sm:pt-10">
+          <Mascot text={runLine(queue[pos]?.kind, pos)} size={78} className="mb-6" />
           <div className="mb-7 flex items-baseline justify-between">
             <p className="eyebrow">
               {unit.ru} · урок {entry.number}
@@ -165,6 +172,7 @@ function Explain({ entry, onStart }: { entry: LessonEntry; onStart: () => void }
   return (
     <>
       <div className="mx-auto w-full max-w-2xl flex-1 px-5 pb-40 pt-8 sm:px-6 sm:pt-12">
+        <Mascot text={explainLine(lesson.id)} className="mb-7" />
         <p className="eyebrow">Шаг 2 · простое объяснение</p>
         <h1 className="mt-3 text-[28px] font-medium leading-tight sm:text-[32px]">{lesson.ru}</h1>
         <p className="mt-2 max-w-[52ch] text-[13.5px] leading-relaxed text-muted">
@@ -291,6 +299,7 @@ function Intro({ entry, onNext }: { entry: LessonEntry; onNext: () => void }) {
   return (
     <>
       <div className="mx-auto w-full max-w-2xl flex-1 px-5 pb-40 pt-8 sm:px-6 sm:pt-12">
+        <Mascot text={introLine(lesson.id, lesson.ru)} className="mb-7" />
         <p className="eyebrow">
           Шаг 1 · перевод · {entry.unit.ru}, урок {entry.number} из {entry.unit.lessons.length}
         </p>
@@ -1086,7 +1095,8 @@ function Summary({
 }) {
   const next = LESSONS[entry.index + 1]
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center px-5 pb-16 pt-14 text-center">
+    <div className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center px-5 pb-16 pt-10 text-center">
+      <Mascot text={doneLine(result.stars, entry.lesson.id)} className="mb-7 w-full max-w-sm" />
       <Stars count={result.stars} size={26} />
       <p className="mt-6 eyebrow">Урок пройден</p>
       <h1 className="mt-3 font-kr text-[34px] font-bold leading-tight">{entry.lesson.ko}</h1>
