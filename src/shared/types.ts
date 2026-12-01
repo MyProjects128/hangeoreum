@@ -31,6 +31,8 @@ export interface Example {
 export interface GrammarPoint {
   pattern: string
   ru: string
+  /** Plain-language reason to care about the rule, shown to A0–A1 learners. */
+  why?: string
   note: string
   examples: Example[]
 }

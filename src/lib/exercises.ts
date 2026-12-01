@@ -276,8 +276,20 @@ export function buildWordsExercises(lesson: WordsLesson, options: BuildOptions =
       ),
     )
 
+  // Recognition comes first and writing last: a beginner meets meaning before
+  // being asked to produce Korean from memory.
+  const rank: Record<Exercise['kind'], number> = {
+    choice: 0,
+    listen: 0,
+    match: 1,
+    blank: 2,
+    order: 3,
+    type: 4,
+  }
   const [first, ...rest] = exercises
-  return first ? [...warmups, first, ...shuffle(rest)] : warmups
+  if (!first) return warmups
+  const ordered = [...rest].sort((a, b) => rank[a.kind] - rank[b.kind])
+  return [...warmups, first, ...ordered]
 }
 
 function hangulChoice(id: string, letter: Letter, letters: Letter[], mode: 'glyph' | 'sound' | 'syllable'): Exercise {

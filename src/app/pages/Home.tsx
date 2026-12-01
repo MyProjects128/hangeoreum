@@ -7,6 +7,7 @@ import { leechIds } from '../../lib/srs'
 import { useLearner } from '../../lib/store'
 import { cn } from '../lib/cx'
 import { pageHint } from '../../shared/hints'
+import { SPECIAL } from '../../shared/types'
 import { AudioButton, DailyRing, Hint, LevelChip } from '../components/ui'
 
 export function Home() {
@@ -32,7 +33,7 @@ export function Home() {
         <div>
           <p className="eyebrow">{formatLongDate()}</p>
           <h1 className="mt-3 max-w-[18ch] text-[32px] font-medium leading-[1.08] sm:text-[40px]">
-            Создано для ЛОЛО
+            Создано для {SPECIAL}
           </h1>
           <p className="mt-3 max-w-[52ch] text-[14.5px] leading-relaxed text-muted">
             От 한글 до уверенной беседы. Короткие уроки, живые диалоги и повторение, которое не даёт забыть.

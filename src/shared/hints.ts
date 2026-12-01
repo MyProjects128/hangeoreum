@@ -99,6 +99,31 @@ const LESSON_HINTS: Record<string, string> = {
   u24l3: '{name}, подведи итог курса вслух: что теперь ты можешь сказать по-корейски?',
 }
 
+const hash = (key: string): number => {
+  let value = 0
+  for (let i = 0; i < key.length; i += 1) value = (value * 31 + key.charCodeAt(i)) % 100_000
+  return value
+}
+
+const PRACTICE_LINES = [
+  'Скажи это вслух — сначала медленно, потом обычно.',
+  'Замени имя на своё и повтори.',
+  'Скажи то же самое про друга.',
+  'Произнеси пример шёпотом, потом громко.',
+  'Придумай свой пример с этим же словом.',
+  'Скажи фразу так, будто ты в кафе.',
+  'Повтори пример дважды, не подглядывая.',
+  'Скажи это вслух, глядя в окно.',
+]
+
+const WHY_LABELS = ['Зачем это', 'Когда пригодится', 'Что это даёт']
+
+/** A different small exercise per rule, so the lesson does not read the same twice. */
+export const practiceLine = (seed: string): string => PRACTICE_LINES[hash(seed) % PRACTICE_LINES.length]
+
+/** The «why» caption rotates within a lesson, not just between lessons. */
+export const whyLabel = (index: number): string => WHY_LABELS[index % WHY_LABELS.length]
+
 const withName = (text: string): string => text.replace('{name}', SPECIAL)
 
 export const pageHint = (page: PageKey): string => withName(PAGE_HINTS[page])

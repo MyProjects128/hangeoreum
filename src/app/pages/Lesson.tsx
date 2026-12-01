@@ -7,7 +7,7 @@ import { answerMatches, buildExercises, type Exercise } from '../../lib/exercise
 import { hasKoreanVoice, speak, watchVoices } from '../../lib/speech'
 import { useLearner } from '../../lib/store'
 import { cn } from '../lib/cx'
-import { lessonHint } from '../../shared/hints'
+import { lessonHint, practiceLine, whyLabel } from '../../shared/hints'
 import { SPECIAL } from '../../shared/types'
 import { AudioButton, Hint, Progress, Stars } from '../components/ui'
 
@@ -18,7 +18,7 @@ export function LessonPage() {
   return <LessonRunner key={entry.lesson.id} entry={entry} />
 }
 
-type Stage = 'intro' | 'run' | 'done'
+type Stage = 'intro' | 'explain' | 'run' | 'done'
 
 interface Result {
   stars: number
@@ -106,8 +106,8 @@ function LessonRunner({ entry }: { entry: LessonEntry }) {
           </button>
           <div className="flex-1">
             <Progress
-              value={stage === 'done' ? 1 : stage === 'intro' ? 0 : pos}
-              max={stage === 'done' ? 1 : stage === 'intro' ? 1 : queue.length}
+              value={stage === 'done' ? 1 : stage === 'run' ? pos : 0}
+              max={stage === 'done' ? 1 : stage === 'run' ? queue.length : 1}
               className="h-1.5"
               barClassName="bg-ink"
             />
@@ -120,7 +120,9 @@ function LessonRunner({ entry }: { entry: LessonEntry }) {
       </header>
 
       {stage === 'intro' ? (
-        <Intro entry={entry} onStart={() => setStage('run')} />
+        <Intro entry={entry} onNext={() => setStage('explain')} />
+      ) : stage === 'explain' ? (
+        <Explain entry={entry} onStart={() => setStage('run')} />
       ) : stage === 'run' ? (
         <div className="mx-auto w-full max-w-2xl flex-1 px-5 pb-40 pt-8 sm:px-6 sm:pt-10">
           <div className="mb-7 flex items-baseline justify-between">
@@ -158,16 +160,104 @@ function LessonRunner({ entry }: { entry: LessonEntry }) {
   )
 }
 
-function Intro({ entry, onStart }: { entry: LessonEntry; onStart: () => void }) {
+function Explain({ entry, onStart }: { entry: LessonEntry; onStart: () => void }) {
+  const { lesson } = entry
+  return (
+    <>
+      <div className="mx-auto w-full max-w-2xl flex-1 px-5 pb-40 pt-8 sm:px-6 sm:pt-12">
+        <p className="eyebrow">Шаг 2 · простое объяснение</p>
+        <h1 className="mt-3 text-[28px] font-medium leading-tight sm:text-[32px]">{lesson.ru}</h1>
+        <p className="mt-2 max-w-[52ch] text-[13.5px] leading-relaxed text-muted">
+          Прочитай правило целиком, запоминать пока не нужно: упражнения дальше сами покажут, что отложилось.
+        </p>
+
+        {lesson.kind === 'words' ? (
+          entry.unit.level === 'A0' || entry.unit.level === 'A1' ? (
+            <section className="mt-6 space-y-3">
+              {lesson.grammar.map((point, index) => (
+                <div key={point.pattern} className="panel p-5">
+                  <p className="eyebrow">{whyLabel(index)}</p>
+                  <p className="mt-1.5 text-[14.5px] leading-snug">{point.why ?? point.ru}</p>
+                  <p className="mt-3 font-kr text-[16.5px] font-bold leading-snug">{point.pattern}</p>
+                  <p className="mt-1 text-[13.5px] leading-relaxed text-muted">{point.note}</p>
+                  {point.examples[0] ? (
+                    <div className="mt-3 flex items-start gap-2 border-t border-line pt-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-kr text-[15.5px] leading-snug">{point.examples[0].ko}</p>
+                        <p className="mt-0.5 text-[12.5px] leading-snug text-muted">{point.examples[0].ru}</p>
+                      </div>
+                      <AudioButton text={point.examples[0].ko} />
+                    </div>
+                  ) : null}
+                  <p className="mt-3 text-[10.5px] uppercase tracking-[0.16em] text-seal">
+                    {practiceLine(`${lesson.id}-${index}`)}
+                  </p>
+                </div>
+              ))}
+            </section>
+          ) : (
+            <section className="mt-7">
+              <div className="flex items-baseline justify-between border-b border-line pb-2">
+                <p className="eyebrow">Правила урока</p>
+                <span className="text-[12px] text-faint">{lesson.grammar.length}</span>
+              </div>
+              <div className="divide-y divide-line">
+                {lesson.grammar.map((point) => (
+                  <div key={point.pattern} className="py-5">
+                    <p className="font-kr text-[17px] font-bold leading-snug">{point.pattern}</p>
+                    <p className="mt-1.5 text-[14px] font-medium leading-snug">{point.ru}</p>
+                    <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{point.note}</p>
+                    <div className="mt-3 space-y-2">
+                      {point.examples.map((example) => (
+                        <div key={example.ko} className="flex items-start gap-2">
+                          <div className="min-w-0 flex-1">
+                            <p className="font-kr text-[15.5px] leading-snug">{example.ko}</p>
+                            <p className="mt-0.5 text-[11px] text-faint">{example.rom}</p>
+                            <p className="mt-0.5 text-[12.5px] leading-snug text-muted">{example.ru}</p>
+                          </div>
+                          <AudioButton text={example.ko} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )
+        ) : lesson.notes.length > 0 ? (
+          <div className="mt-7 space-y-4">
+            {lesson.notes.map((note) => (
+              <div key={note.title} className="border-l-2 border-seal/30 pl-4">
+                <p className="text-[13.5px] font-medium">{note.title}</p>
+                <p className="mt-1 text-[13px] leading-relaxed text-muted">{note.text}</p>
+              </div>
+            ))}
+          </div>
+        ) : null}
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+        <div className="mx-auto flex max-w-2xl items-center justify-between gap-4 px-5 py-4 sm:px-6">
+          <p className="text-[12.5px] text-muted">{lesson.minutes} мин · до 16 XP</p>
+          <button type="button" className="btn btn-seal" onClick={onStart}>
+            Начать упражнения <ArrowRight size={16} />
+          </button>
+        </div>
+      </div>
+    </>
+  )
+}
+
+function Intro({ entry, onNext }: { entry: LessonEntry; onNext: () => void }) {
   const { lesson } = entry
   return (
     <>
       <div className="mx-auto w-full max-w-2xl flex-1 px-5 pb-40 pt-8 sm:px-6 sm:pt-12">
         <p className="eyebrow">
-          {entry.unit.ru} · урок {entry.number} из {entry.unit.lessons.length}
+          Шаг 1 · перевод · {entry.unit.ru}, урок {entry.number} из {entry.unit.lessons.length}
         </p>
-        <h1 className="mt-3 font-kr text-[36px] font-bold leading-tight sm:text-[42px]">{lesson.ko}</h1>
-        <p className="mt-2 text-[15px] text-muted">{lesson.ru}</p>
+        <h1 className="mt-3 text-[30px] font-medium leading-tight sm:text-[34px]">{lesson.ru}</h1>
+        <p className="mt-2 font-kr text-[19px] text-muted">{lesson.ko}</p>
         {lesson.id === 'u1l1' ? (
           <p className="mt-4 font-kr text-[19px] leading-snug">안녕하세요, {SPECIAL} 씨!</p>
         ) : null}
@@ -215,38 +305,6 @@ function Intro({ entry, onStart }: { entry: LessonEntry; onStart: () => void }) 
         )}
 
         {lesson.kind === 'words' ? (
-          <section className="mt-8">
-            <div className="flex items-baseline justify-between border-b border-line pb-2">
-              <p className="eyebrow">Грамматика</p>
-              <span className="text-[12px] text-faint">{lesson.grammar.length}</span>
-            </div>
-            <div className="divide-y divide-line">
-              {lesson.grammar.map((point) => (
-                <div key={point.pattern} className="py-4">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                    <p className="font-kr text-[18px] font-bold leading-snug">{point.pattern}</p>
-                    <p className="text-[12px] text-muted">{point.ru}</p>
-                  </div>
-                  <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{point.note}</p>
-                  <div className="mt-2 space-y-2">
-                    {point.examples.map((example) => (
-                      <div key={example.ko} className="flex items-start gap-2">
-                        <div className="min-w-0 flex-1">
-                          <p className="font-kr text-[15.5px] leading-snug">{example.ko}</p>
-                          <p className="mt-0.5 text-[11px] text-faint">{example.rom}</p>
-                          <p className="mt-0.5 text-[12px] text-muted">{example.ru}</p>
-                        </div>
-                        <AudioButton text={example.ko} />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
-        {lesson.kind === 'words' ? (
           <section className="mt-4">
             <div className="flex items-baseline justify-between gap-3 border-b border-line pb-2">
               <p className="eyebrow">Диалог</p>
@@ -268,20 +326,9 @@ function Intro({ entry, onStart }: { entry: LessonEntry; onStart: () => void }) 
           </section>
         ) : null}
 
-        {lesson.kind === 'hangul' && lesson.notes.length > 0 ? (
-          <div className="mt-8 space-y-4">
-            {lesson.notes.map((note) => (
-              <div key={note.title} className="border-l-2 border-seal/30 pl-4">
-                <p className="text-[13.5px] font-medium">{note.title}</p>
-                <p className="mt-1 text-[13px] leading-relaxed text-muted">{note.text}</p>
-              </div>
-            ))}
-          </div>
-        ) : null}
-
         <p className="mt-8 text-[12.5px] leading-relaxed text-faint">
-          Нажми на слово или букву, чтобы услышать произношение. Дальше — упражнения: выбор, аудирование,
-          ввод с клавиатуры, сборка фраз и пары.
+          Слушай и повторяй вслух. Сначала просто пойми, о чём речь: перевод стоит рядом с каждым словом и
+          репликой. Упражнения будут после объяснения.
         </p>
       </div>
 
@@ -290,8 +337,8 @@ function Intro({ entry, onStart }: { entry: LessonEntry; onStart: () => void }) 
           <p className="text-[12.5px] text-muted">
             {lesson.minutes} мин · до 16 XP
           </p>
-          <button type="button" className="btn btn-seal" onClick={onStart}>
-            К упражнениям <ArrowRight size={16} />
+          <button type="button" className="btn btn-seal" onClick={onNext}>
+            Дальше: как это работает <ArrowRight size={16} />
           </button>
         </div>
       </div>
